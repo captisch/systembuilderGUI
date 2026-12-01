@@ -1,0 +1,48 @@
+# dotNET 8.0 is currently needed for nuget-license; See https://github.com/sensslen/nuget-license/pull/110
+#This is stolen and lazily adapted from the Fentwums NetlistViewer
+
+name: Publish
+
+on:
+  release:
+    types: 
+      - published
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions: write-all
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          submodules: recursive
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install licensing information tool
+        run: dotnet tool install --global nuget-license --version 3.0.14
+      - name: Get Version
+        uses: kzrnm/get-net-sdk-project-versions-action@v1.3.0
+        id: get-version
+        with:
+          proj-path: systembuilderGUI.csproj
+      - name: Build
+        run: dotnet build systembuilderGUI.csproj -c Release -o publish
+
+      - name: Compress
+    #    if: steps.license.outcome == 'success'
+        uses: thedoctor0/zip-release@0.7.1
+        with:
+          type: 'zip'
+          filename: ../FEntwumS.Systembuilder_${{steps.get-version.outputs.version}}_all.zip
+          directory: ./publish
+      - name: Debug
+        run: ls && ls -lshaR publish
+      - uses: ncipollo/release-action@v1
+        with:
+          artifacts: "FEntwumS.Systembuilder_${{steps.get-version.outputs.version}}_all.zip,./publish/compatibility.txt"
+          allowUpdates: true
+          replacesArtifacts: false
+          generateReleaseNotes: true
+          omitBodyDuringUpdate: true
