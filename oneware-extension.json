@@ -1,0 +1,36 @@
+{
+  "category": "Miscellaneous",
+  "type": "Plugin",
+  "name": "System Builder",
+  "id": "OneWare.PLACEHOLDER",
+  "description": "SoC assistant for OneWare",
+  "license": "MIT",
+  "iconUrl": "",
+  "tabs": [
+    {
+      "title": "Readme",
+      "contentUrl": ""
+    },
+    {
+      "title": "License",
+      "contentUrl": ""
+    }
+  ],
+  "links": [
+    {
+      "name": "Github",
+      "url": "https://github.com/captisch/systembuilderGUI"
+    }
+  ],
+  "versions": [
+    {
+      "version": "0.1",
+      "targets": [
+        {
+          "target": "all",
+		  "url": "https://github.com/captisch/systembuilderGUI/releases/download/release_test/FEntwumS.Systembuilder_0.1_all.zip"
+        }
+      ]
+    }
+  ]
+}
