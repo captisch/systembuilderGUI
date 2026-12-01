@@ -138,5 +138,3 @@ public partial class ConfigItem : ObservableObject
         };
     }
 }
-
-    

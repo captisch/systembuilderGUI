@@ -79,10 +79,15 @@ public partial class ConfigFile : ObservableObject
                         item.EnableWhen(cpuType, v => v is not "None");
                         var variants = new Dictionary<string, string[]>
                         {
-                            ["vexriscv"]  = ["standard", "minimal", "lite", "full", "linux", "secure"],
-                            ["picorv32"]   = ["standard", "minimal"],
-                            ["serv"]   = ["standard", "mdu"],
-                            ["None"] = ["standard"],
+                            ["vexriscv"]    = ["standard", "minimal", "lite", "full", "linux", "secure"],
+                            ["picorv32"]    = ["standard", "minimal"],
+                            ["naxriscv"]    = ["standard"],
+                            ["serv"]        = ["standard", "mdu"],
+                            ["cva6"]        = ["standard", "standard32", "full"],
+                            ["openc906"]    = ["standard"],
+                            ["rocket"]      = ["small", "medium", "linux", "full"],
+                            ["blackparrot"] = ["standard"],
+                            ["None"]        = ["standard"],    
                         };
                         item.OptionsFrom(cpuType, v => v is not null &&
                                                        variants.TryGetValue(v, out var list) ? list : []);

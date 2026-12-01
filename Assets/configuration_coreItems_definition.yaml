@@ -3,7 +3,7 @@
 #TODO: Check for currently available litex options that may warrant support in Systembuilder
 
 - name          : name
-  description   : Name of the your SOC design
+  description   : Name of the SoC design
   type          : OpenString
   defaultValue  : "new_soc_design"
   access        : True
@@ -12,8 +12,9 @@
   description   : CPU type
   type          : OptionList
   defaultValue  : "vexriscv"
-  options       : ["vexriscv", "picorv32", "serv", "None"]
+  options       : ["vexriscv","picorv32","serv","rocket","None"]
   access        : True
+  #Some other CPUs that may be supported later on: "naxriscv", "openc906","cva6", "blackparrot"
   
 - name          : cpu_variant
   description   : CPU variant
