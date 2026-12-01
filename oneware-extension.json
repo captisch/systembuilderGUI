@@ -25,7 +25,7 @@
   "sourceUrl": "https://github.com/captisch/systembuilderGUI/releases/download",
   "versions": [
     {
-      "version": "0.1",
+      "version": "test_release",
       "targets": [
         {
           "target": "all"
