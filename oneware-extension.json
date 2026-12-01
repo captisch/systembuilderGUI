@@ -22,14 +22,13 @@
       "url": "https://github.com/captisch/systembuilderGUI"
     }
   ],
-  "sourceUrl": "https://github.com/captisch/systembuilderGUI/releases/download/",
+  "sourceUrl": "https://github.com/captisch/systembuilderGUI/releases/download",
   "versions": [
     {
       "version": "0.1",
       "targets": [
         {
-          "target": "all",
-		  "url": "https://github.com/captisch/systembuilderGUI/releases/download/release_test/FEntwumS.Systembuilder_0.1_all.zip"
+          "target": "all"
         }
       ]
     }
