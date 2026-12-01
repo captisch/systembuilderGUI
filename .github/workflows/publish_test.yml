@@ -29,20 +29,7 @@ jobs:
           proj-path: systembuilderGUI.csproj
       - name: Build
         run: dotnet build systembuilderGUI.csproj -c Release -o publish
- #Hier beginnt der besonders lästige Teil
- #Hier geht es um Lizenzen, 3rd Party Code usw.
- #Das ist ganz schlimm, da sollte ich vielleicht mal bei die Kölner fragen, wie man das am besten macht
- #Würde das ungern alle manuell einpflegen müsen aber kann sein, dass wir das tun müssen
 
-     # - name: Generate licensing information
-      #  id: license
-       # run: nuget-license -i ./systembuilderGUI.csproj -override ./src/FEntwumS.NetlistViewer/override-third-party.json -t -o Table -d ./publish/THIRD-PARTY-LICENSES -fo ./publish/THIRD-PARTY-NOTICE.txt
-     # - name: Copy font license
-      #  id: font-license
-       # run: cp ./src/FEntwumS.Common/Assets/Fonts/MartianMono-LICENSE.txt ./publish/THIRD-PARTY-LICENSES/Martian-Mono-License.txt
-    #  - name : Copy icons license
-     #   id: icons-license
-      #  run: cp ./src/FEntwumS.Common/Assets/Icons/fluentui-system-icons-LICENSE.txt ./publish/THIRD-PARTY-LICENSES/fluentui-system-icons-LICENSE.txt
       - name: Compress
     #    if: steps.license.outcome == 'success'
         uses: thedoctor0/zip-release@0.7.1
