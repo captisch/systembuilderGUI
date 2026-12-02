@@ -2,7 +2,7 @@
   "category": "Tools",
   "type": "Plugin",
   "name": "System Builder",
-  "id": "OneWare.PLACEHOLDER",
+  "id": "OneWare.FEntwumS.Systembuilder",
   "description": "SoC assistant for OneWare",
   "license": "MIT",
   "iconUrl": "",
@@ -26,14 +26,6 @@
   "versions": [
     {
       "version": "0.1",
-      "targets": [
-        {
-          "target": "all"
-        }
-      ]
-    }
-    {
-      "version": "thereal0.1",
       "targets": [
         {
           "target": "all"
