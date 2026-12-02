@@ -32,5 +32,13 @@
         }
       ]
     }
+    {
+      "version": "thereal0.1",
+      "targets": [
+        {
+          "target": "all"
+        }
+      ]
+    }
   ]
 }
