@@ -7,6 +7,7 @@
              xmlns:models="clr-namespace:systembuilderGUI.Models"
              xmlns:t="using:systembuilderGUI.Templates"
              xmlns:conv="using:systembuilderGUI.Converters"
+             xmlns:views="using:systembuilderGUI.Views"
              x:Class="systembuilderGUI.Views.SystemBuilderPanel"
              x:DataType="vm:SystemBuilderContentViewModel">
     
@@ -91,6 +92,9 @@
                                               ItemTemplate="{StaticResource SubModuleTemplate}"/>
                             </ScrollViewer>
                         </DockPanel>
+                    </TabItem>
+                    <TabItem Header="LiteEth">
+                        <views:LiteEthPanel DataContext="{Binding LiteEth}"/>
                     </TabItem>
                     <TabItem Header="OpenEye">
                         <Grid RowDefinitions="20, *, 5" Margin="2,10">

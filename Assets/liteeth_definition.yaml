@@ -1,0 +1,409 @@
+#Options of the LiteEth standalone core generator (liteeth/gen.py).
+#
+#Same item format as the SystemBuilder definitions (name, description, type, defaultValue, options, access)
+#plus the LiteEth specific fields:
+#  group    : sub-tab the item is shown in (Platform, Core, Network)
+#  key      : YAML key written for gen.py (defaults to name, several items may share one key if
+#             only one of them can be visible at a time)
+#  optional : the key is left out of the generated YAML when the value is empty
+#  help     : tool tip text
+#
+#Which items are visible and which options are valid for a given combination (e.g. PHY <-> vendor)
+#is defined in Models/LiteEthConfig.cs.
+#NOTE: keep "type" in front of "defaultValue", the default is validated against the type.
+
+#---------------------------------------------------------------------------------------------------
+#Platform & PHY
+#---------------------------------------------------------------------------------------------------
+- name          : vendor
+  description   : FPGA vendor
+  type          : OptionList
+  defaultValue  : "xilinx"
+  options       : ["xilinx", "lattice"]
+  access        : True
+  group         : Platform
+  help          : "Vendor of the target FPGA. Selects the LiteX platform class and limits the selectable PHYs."
+
+- name          : phy
+  description   : Ethernet PHY
+  type          : OptionList
+  defaultValue  : "LiteEthPHYMII"
+  options       : []
+  access        : True
+  group         : Platform
+  help          : "PHY class of liteeth.phy. Only PHYs supported by the standalone generator for the selected vendor are listed."
+
+- name          : toolchain
+  description   : Toolchain
+  type          : OptionList
+  defaultValue  : "vivado"
+  options       : []
+  access        : True
+  group         : Platform
+  help          : "Toolchain the constraint files are generated for (the gateware itself is not compiled)."
+
+- name          : device
+  description   : FPGA device (optional)
+  type          : OpenString
+  access        : True
+  optional      : True
+  group         : Platform
+  help          : "Device / part number, e.g. xc7a35ticsg324-1L or LFE5U-25F-6BG256C. Required for the GMII PHYs and the trellis/radiant toolchains, otherwise optional."
+
+- name          : clk_freq
+  description   : System clock frequency (Hz)
+  type          : OpenString
+  defaultValue  : "100e6"
+  access        : True
+  group         : Platform
+  help          : "Frequency of the sys_clock input in Hz, e.g. 125e6. 10BASE-T requires a multiple of 20 MHz and at least 60 MHz."
+
+#RGMII ---------------------------------------------------------------------------------------------
+- name          : phy_tx_delay
+  description   : RGMII TX clock delay (s)
+  type          : OpenString
+  defaultValue  : "2e-9"
+  access        : True
+  group         : Platform
+  help          : "Delay applied to the RGMII TX clock in seconds, e.g. 2e-9 or 0 when the PHY adds the delay."
+
+- name          : phy_rx_delay
+  description   : RGMII RX clock delay (s)
+  type          : OpenString
+  defaultValue  : "2e-9"
+  access        : True
+  group         : Platform
+  help          : "Delay applied to the RGMII RX clock in seconds, e.g. 2e-9 or 0 when the PHY adds the delay."
+
+- name          : phy_hw_init_reset
+  description   : Hardware PHY reset pulse at startup
+  type          : Boolean
+  defaultValue  : False
+  access        : True
+  group         : Platform
+  help          : "Generate a reset pulse on rst_n at startup (required by some board PHYs)."
+
+- name          : phy_dynamic_link
+  description   : Dynamic 10/100/1000 link speed (experimental)
+  type          : Boolean
+  defaultValue  : False
+  access        : True
+  group         : Platform
+  help          : "ECP5 RGMII only: experimental 10/100/1000 rate adaptation."
+
+- name          : iodelay_clk_freq
+  description   : IDELAYCTRL reference clock (Hz)
+  type          : OpenString
+  defaultValue  : "300e6"
+  access        : True
+  group         : Platform
+  help          : "UltraScale RGMII only: frequency of the IDELAYCTRL reference clock in Hz."
+
+- name          : usp
+  description   : UltraScale+ device
+  type          : Boolean
+  defaultValue  : False
+  access        : True
+  group         : Platform
+  help          : "UltraScale RGMII only: set when the target is an UltraScale+ device."
+
+#Transceivers (1000BASE-X / 2500BASE-X / BASE-R) ----------------------------------------------------
+- name          : refclk_freq_a7
+  key           : refclk_freq
+  description   : Transceiver reference clock (Hz)
+  type          : OptionList
+  defaultValue  : "156.25e6"
+  options       : ["125e6", "156.25e6"]
+  access        : True
+  group         : Platform
+  help          : "Artix-7 GTP reference clock. Only 125 MHz and 156.25 MHz are supported."
+
+- name          : refclk_freq_sgmii
+  key           : refclk_freq
+  description   : Transceiver reference clock (Hz, optional)
+  type          : OpenString
+  access        : True
+  optional      : True
+  group         : Platform
+  help          : "Transceiver reference clock in Hz, e.g. 156.25e6. Leave empty to use the default of the PHY."
+
+- name          : refclk_freq_baser
+  key           : refclk_freq
+  description   : Transceiver reference clock (Hz)
+  type          : OpenString
+  defaultValue  : "156.25e6"
+  access        : True
+  group         : Platform
+  help          : "Frequency of the differential baser_refclk input in Hz, e.g. 156.25e6 (10G) or 161.1328125e6 (25G)."
+
+- name          : qpll
+  description   : Instantiate QPLL inside the core
+  type          : Boolean
+  defaultValue  : True
+  access        : True
+  group         : Platform
+  help          : "Artix-7 only: instantiate the GTP QPLL in the core. When disabled, the QPLL signals are exposed as sgmii_qpll pins."
+
+- name          : qpll_channel
+  description   : QPLL channel
+  type          : OptionList
+  defaultValue  : "0"
+  options       : ["0", "1"]
+  access        : True
+  group         : Platform
+  help          : "Artix-7 only: QPLL channel used by the transceiver."
+
+- name          : phy_tx_cm_type
+  description   : TX clock manager
+  type          : OptionList
+  defaultValue  : "MMCM"
+  options       : ["MMCM", "PLL"]
+  access        : True
+  group         : Platform
+  help          : "Artix-7 only: clock manager used for the TX clock."
+
+- name          : phy_tx_cm_buf_type
+  description   : TX clock buffer
+  type          : OptionList
+  defaultValue  : "BUFH"
+  options       : ["BUFH", "BUFG"]
+  access        : True
+  group         : Platform
+  help          : "Artix-7 only: clock buffer used for the TX clock."
+
+- name          : phy_rx_cm_type
+  description   : RX clock manager
+  type          : OptionList
+  defaultValue  : "MMCM"
+  options       : ["MMCM", "PLL"]
+  access        : True
+  group         : Platform
+  help          : "Artix-7 only: clock manager used for the RX clock."
+
+- name          : phy_rx_cm_buf_type
+  description   : RX clock buffer
+  type          : OptionList
+  defaultValue  : "BUFG"
+  options       : ["BUFH", "BUFG"]
+  access        : True
+  group         : Platform
+  help          : "Artix-7 only: clock buffer used for the RX clock."
+
+- name          : refclk_from_fabric
+  description   : Reference clock from fabric
+  type          : Boolean
+  defaultValue  : True
+  access        : True
+  group         : Platform
+  help          : "UltraScale+ 1000BASE-X/2500BASE-X only: the reference clock comes from the FPGA fabric instead of a dedicated transceiver clock input."
+
+- name          : phy_tx_polarity
+  description   : Invert TX polarity
+  type          : OptionList
+  defaultValue  : "0"
+  options       : ["0", "1"]
+  access        : True
+  group         : Platform
+  help          : "Set to 1 when the TX lane P/N signals are swapped on the board."
+
+- name          : phy_rx_polarity
+  description   : Invert RX polarity
+  type          : OptionList
+  defaultValue  : "0"
+  options       : ["0", "1"]
+  access        : True
+  group         : Platform
+  help          : "Set to 1 when the RX lane P/N signals are swapped on the board."
+
+#---------------------------------------------------------------------------------------------------
+#Core
+#---------------------------------------------------------------------------------------------------
+- name          : core_name
+  description   : Core / module name
+  type          : OpenString
+  defaultValue  : "liteeth_core"
+  access        : True
+  group         : Core
+  help          : "Name of the generated Verilog module and output files (gen.py --name)."
+
+- name          : core
+  description   : Core type
+  type          : OptionList
+  defaultValue  : "udp"
+  options       : ["wishbone", "axi-lite", "udp"]
+  access        : True
+  group         : Core
+  help          : "wishbone / axi-lite: MAC with SRAM slots on a bus slave, driven by software. udp: hardware UDP/IP stack (ARP, ICMP, UDP, optional DHCP and Etherbone)."
+
+- name          : endianness
+  description   : Endianness
+  type          : OptionList
+  defaultValue  : "big"
+  options       : ["big", "little"]
+  access        : True
+  group         : Core
+  help          : "Endianness of the MAC SRAM slots."
+
+- name          : nrxslots
+  description   : RX SRAM slots
+  type          : Integer
+  defaultValue  : 2
+  access        : True
+  group         : Core
+  help          : "Number of receive buffers of the MAC."
+
+- name          : ntxslots
+  description   : TX SRAM slots
+  type          : Integer
+  defaultValue  : 2
+  access        : True
+  group         : Core
+  help          : "Number of transmit buffers of the MAC."
+
+- name          : full_memory_we
+  description   : Full memory write enable
+  type          : Boolean
+  defaultValue  : False
+  access        : True
+  group         : Core
+  help          : "Use a write enable for the full memory word instead of byte enables (may help inference on some devices)."
+
+- name          : ethmac_origin
+  description   : MAC base address (optional, hex)
+  type          : OpenString
+  access        : True
+  optional      : True
+  group         : Core
+  help          : "Base address of the MAC SRAM region on the bus (soc: mem_map: ethmac), e.g. 0x50000000. Empty: chosen automatically."
+
+- name          : data_width
+  description   : Datapath width (bits)
+  type          : OptionList
+  defaultValue  : "8"
+  options       : ["8", "16", "32", "64", "128", "256", "512"]
+  access        : True
+  group         : Core
+  help          : "Datapath width of the UDP/IP core. 10G and faster PHYs require at least 64 bits."
+
+- name          : jumbo_frames
+  description   : Jumbo frames
+  type          : Boolean
+  defaultValue  : False
+  access        : True
+  group         : Core
+  help          : "Use an MTU of 9022 bytes instead of 1530 bytes."
+
+- name          : eth_mtu
+  description   : Custom MTU in bytes (optional)
+  type          : Integer
+  access        : True
+  optional      : True
+  group         : Core
+  help          : "Maximum Ethernet frame length in bytes. Overrides the jumbo frames setting when set."
+
+- name          : tx_cdc_depth
+  description   : TX clock domain crossing FIFO depth
+  type          : Integer
+  defaultValue  : 32
+  access        : True
+  group         : Core
+  help          : "Depth of the FIFO between sys and PHY TX clock domain."
+
+- name          : tx_cdc_buffered
+  description   : Buffered TX clock domain crossing
+  type          : Boolean
+  defaultValue  : False
+  access        : True
+  group         : Core
+  help          : "Add a buffer on the TX datapath to improve timing."
+
+- name          : rx_cdc_depth
+  description   : RX clock domain crossing FIFO depth
+  type          : Integer
+  defaultValue  : 32
+  access        : True
+  group         : Core
+  help          : "Depth of the FIFO between PHY RX and sys clock domain."
+
+- name          : rx_cdc_buffered
+  description   : Buffered RX clock domain crossing
+  type          : Boolean
+  defaultValue  : False
+  access        : True
+  group         : Core
+  help          : "Add a buffer on the RX datapath to improve timing."
+
+#---------------------------------------------------------------------------------------------------
+#Network (UDP core only)
+#---------------------------------------------------------------------------------------------------
+- name          : mac_address
+  description   : MAC address (optional)
+  type          : OpenString
+  access        : True
+  optional      : True
+  group         : Network
+  help          : "Fixed MAC address, e.g. 0x10e2d5000000 or 10:e2:d5:00:00:00. Empty: the core gets a mac_address input."
+
+- name          : dhcp
+  description   : DHCP client
+  type          : Boolean
+  defaultValue  : False
+  access        : True
+  group         : Network
+  help          : "Add a DHCP client (dhcp_start/done/timeout/ip_address pins). Not possible with a fixed IP address."
+
+- name          : ip_address
+  description   : IP address (optional)
+  type          : OpenString
+  access        : True
+  optional      : True
+  group         : Network
+  help          : "Fixed IP address, e.g. 192.168.1.50. Empty: the core gets an ip_address input."
+
+- name          : gateway_ip
+  description   : Gateway IP address (optional)
+  type          : OpenString
+  access        : True
+  optional      : True
+  group         : Network
+  help          : "Gateway used for destinations outside of the local subnet, e.g. 192.168.1.1."
+
+- name          : netmask
+  description   : Netmask (optional)
+  type          : OpenString
+  access        : True
+  optional      : True
+  group         : Network
+  help          : "Netmask of the local subnet, e.g. 255.255.255.0."
+
+- name          : icmp_fifo_depth
+  description   : ICMP echo buffer (bytes)
+  type          : Integer
+  defaultValue  : 128
+  access        : True
+  group         : Network
+  help          : "Pings with a larger payload are not answered."
+
+- name          : etherbone
+  description   : Etherbone
+  type          : Boolean
+  defaultValue  : False
+  access        : True
+  group         : Network
+  help          : "Add an Etherbone (Wishbone over UDP) bridge with an AXI-Lite master (mmap pins)."
+
+- name          : etherbone_port
+  description   : Etherbone UDP port
+  type          : Integer
+  defaultValue  : 1234
+  access        : True
+  group         : Network
+  help          : "UDP port of the Etherbone bridge."
+
+- name          : etherbone_buffer_depth
+  description   : Etherbone buffer depth
+  type          : Integer
+  defaultValue  : 16
+  access        : True
+  group         : Network
+  help          : "Depth of the Etherbone record buffer."

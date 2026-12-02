@@ -1,0 +1,148 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:systembuilderGUI.ViewModels"
+             xmlns:models="clr-namespace:systembuilderGUI.Models"
+             xmlns:t="using:systembuilderGUI.Templates"
+             x:Class="systembuilderGUI.Views.LiteEthPanel"
+             x:DataType="vm:LiteEthViewModel">
+
+    <!-- GUI for the LiteEth standalone core generator (liteeth/gen.py) -->
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <MergeResourceInclude Source="avares://systembuilderGUI/Styles/DataTemplates.axaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <t:ConfigItemTemplateSelector
+                x:Key="ConfigItemTemplateSelector"
+                OpenStringTemplate="{StaticResource OpenStringItemTemplate}"
+                BooleanTemplate="{StaticResource BooleanItemTemplate}"
+                OptionListTemplate="{StaticResource OptionListItemTemplate}"
+                IntegerTemplate="{StaticResource IntegerItemTemplate}"
+                FilePathTemplate="{StaticResource FilePathTemplate}"
+                DefaultTemplate="{StaticResource DefaultItemTemplate}" />
+
+            <!-- Shows a LiteEth item with the existing ConfigItem templates, only when it is relevant -->
+            <DataTemplate x:Key="LiteEthItemTemplate" DataType="models:LiteEthConfigItem">
+                <ContentControl IsVisible="{Binding IsVisible}"
+                                ToolTip.Tip="{Binding Help}"
+                                Content="{Binding}"
+                                ContentTemplate="{StaticResource ConfigItemTemplateSelector}"/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <DockPanel Margin="2,10">
+
+        <!-- Actions -->
+        <StackPanel DockPanel.Dock="Left" Width="190" Spacing="4" Margin="0,0,8,0">
+            <TextBlock Text="LiteEth" FontSize="16" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+            <Button HorizontalAlignment="Stretch" Content="Save Configuration" Command="{Binding SaveConfigCommand}"
+                    ToolTip.Tip="Save the configuration as gen.py YAML file."/>
+            <Button HorizontalAlignment="Stretch" Content="Load Configuration" Command="{Binding LoadConfigCommand}"
+                    ToolTip.Tip="Load a gen.py YAML file, e.g. one of the LiteEth examples."/>
+            <Button HorizontalAlignment="Stretch" Content="Reset to Defaults" Command="{Binding ResetDefaultsCommand}"/>
+            <Panel Margin="6"/>
+            <Button HorizontalAlignment="Stretch" Content="Generate LiteEth Core" Command="{Binding GenerateCoreCommand}"
+                    ToolTip.Tip="Run liteeth/gen.py in the LiteX docker container. The core is written to liteeth/&lt;core name&gt;/ in the project."/>
+            <Button HorizontalAlignment="Stretch" Content="Add Core to SoC" Command="{Binding AddCoreToSocCommand}"
+                    ToolTip.Tip="Add the generated core to the submodules of the SystemBuilder SoC."/>
+            <TextBlock Text="{Binding GeneratedVerilogPath}" TextWrapping="Wrap" FontSize="10"
+                       IsVisible="{Binding GeneratedVerilogPath, Converter={x:Static ObjectConverters.IsNotNull}}"
+                       Foreground="{DynamicResource ThemeControlHighBrush}"/>
+        </StackPanel>
+
+        <!-- Validation result -->
+        <Border DockPanel.Dock="Bottom" Margin="0,6,0,0" Padding="6" MaxHeight="150"
+                BorderThickness="1" BorderBrush="{DynamicResource ThemeBorderLowBrush}">
+            <ScrollViewer>
+                <StackPanel Spacing="2">
+                    <TextBlock Text="Configuration is valid." Foreground="LimeGreen"
+                               IsVisible="{Binding Config.IsValid}"/>
+                    <ItemsControl ItemsSource="{Binding Config.Errors}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Text="{Binding StringFormat='Error: {0}'}" Foreground="Red" TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding Config.Warnings}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Text="{Binding StringFormat='Warning: {0}'}" Foreground="Orange" TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Options -->
+        <TabControl TabStripPlacement="Top">
+            <TabItem Header="Platform &amp; PHY">
+                <ScrollViewer AllowAutoHide="True" Padding="0,0,20,0" Grid.IsSharedSizeScope="True">
+                    <ItemsControl ItemsSource="{Binding Config.PlatformItems}"
+                                  ItemTemplate="{StaticResource LiteEthItemTemplate}"/>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Core">
+                <ScrollViewer AllowAutoHide="True" Padding="0,0,20,0" Grid.IsSharedSizeScope="True">
+                    <ItemsControl ItemsSource="{Binding Config.CoreItems}"
+                                  ItemTemplate="{StaticResource LiteEthItemTemplate}"/>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Network">
+                <ScrollViewer AllowAutoHide="True" Padding="0,0,20,0" Grid.IsSharedSizeScope="True">
+                    <StackPanel>
+                        <TextBlock Margin="2,6" TextWrapping="Wrap"
+                                   IsVisible="{Binding !Config.IsUdpCore}"
+                                   Text="Network settings are only available for the 'udp' core type (see Core tab)."/>
+                        <ItemsControl ItemsSource="{Binding Config.NetworkItems}"
+                                      ItemTemplate="{StaticResource LiteEthItemTemplate}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="UDP Ports">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Margin="2,6" TextWrapping="Wrap"
+                               IsVisible="{Binding !Config.IsUdpCore}"
+                               Text="UDP ports are only available for the 'udp' core type (see Core tab)."/>
+                    <Button DockPanel.Dock="Top" Content="Add UDP Port"
+                            IsEnabled="{Binding Config.IsUdpCore}"
+                            Command="{Binding AddUdpPortCommand}"/>
+                    <ScrollViewer AllowAutoHide="True" Padding="0,0,20,0">
+                        <ItemsControl ItemsSource="{Binding Config.UdpPorts}" IsEnabled="{Binding Config.IsUdpCore}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:LiteEthUdpPort">
+                                    <Expander Margin="3" Padding="0" HorizontalAlignment="Stretch" IsExpanded="True">
+                                        <Expander.Header>
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}"/>
+                                                    <TextBlock Text=" (" Foreground="{DynamicResource ThemeControlHighBrush}"/>
+                                                    <TextBlock Text="{Binding Mode.Value}" Foreground="{DynamicResource ThemeControlHighBrush}"/>
+                                                    <TextBlock Text=")" Foreground="{DynamicResource ThemeControlHighBrush}"/>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Margin="5" Content="Remove"
+                                                        Command="{Binding $parent[UserControl].((vm:LiteEthViewModel)DataContext).RemoveUdpPortCommand}"
+                                                        CommandParameter="{Binding .}"/>
+                                            </Grid>
+                                        </Expander.Header>
+                                        <ItemsControl Margin="10,4" Grid.IsSharedSizeScope="True"
+                                                      ItemsSource="{Binding Items}"
+                                                      ItemTemplate="{StaticResource LiteEthItemTemplate}"/>
+                                    </Expander>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="YAML Preview">
+                <TextBox IsReadOnly="True" AcceptsReturn="True" FontFamily="Consolas,Menlo,monospace"
+                         Text="{Binding Config.YamlPreview}"/>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

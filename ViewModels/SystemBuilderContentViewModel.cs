@@ -35,6 +35,14 @@ public partial class SystemBuilderContentViewModel : ViewModelBase
     
     private readonly SystemBuilder systemBuilder = new();
 
+    /// <summary>LiteEth standalone core generator (LiteX IP core tab).</summary>
+    public LiteEthViewModel LiteEth { get; }
+
+    public SystemBuilderContentViewModel()
+    {
+        LiteEth = new LiteEthViewModel(() => ProjectPath, () => StorageProvider, () => ConfigFile);
+    }
+
     public IStorageProvider? StorageProvider
     {
         get;
