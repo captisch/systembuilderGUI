@@ -33,13 +33,13 @@ jobs:
         uses: thedoctor0/zip-release@0.7.1
         with:
           type: 'zip'
-          filename: ../FEntwumS.Systembuilder_${{ steps.get-version.outputs.version }}_all.zip
+          filename: ../OneWare.FEntwumS.Systembuilder_${{ steps.get-version.outputs.version }}_all.zip
           directory: ./publish
 
       - name: Upload to release
         uses: ncipollo/release-action@v1
         with:
-          artifacts: "FEntwumS.Systembuilder_${{ steps.get-version.outputs.version }}_all.zip,./publish/compatibility.txt"
+          artifacts: "OneWare.FEntwumS.Systembuilder_${{ steps.get-version.outputs.version }}_all.zip,./publish/compatibility.txt"
           allowUpdates: true
           replacesArtifacts: false
           omitBodyDuringUpdate: true
