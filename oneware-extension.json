@@ -5,15 +5,14 @@
   "id": "OneWare.FEntwumS.Systembuilder",
   "description": "SoC assistant for OneWare",
   "license": "MIT",
-  "iconUrl": "",
   "tabs": [
     {
       "title": "Readme",
-      "contentUrl": ""
+      "contentUrl": "https://github.com/captisch/systembuilderGUI/blob/master/readme.md"
     },
     {
       "title": "License",
-      "contentUrl": ""
+      "contentUrl": "https://github.com/captisch/systembuilderGUI/blob/master/readme.md"
     }
   ],
   "links": [
