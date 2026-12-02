@@ -27,7 +27,7 @@ jobs:
           proj-path: systembuilderGUI.csproj
 
       - name: Publish
-        run: dotnet publish systembuilderGUI.csproj -c Release -o publish
+        run: dotnet build systembuilderGUI.csproj -c Release -o publish
 
       - name: Compress
         uses: thedoctor0/zip-release@0.7.1
