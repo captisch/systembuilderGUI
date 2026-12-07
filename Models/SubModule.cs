@@ -21,7 +21,7 @@ public partial class SubModule : ObservableObject
         
         dict.Add("source", outputType == "save" ? Source : IsExternalModule ? "None" : Source); // Maybe always hand over source path and external flag, would need adjustment in generator script
         dict.Add("module_name", module.Name);
-        dict.Add("instance_name", instance);
+        dict.Add("instance_name", Instance);
         dict.Add("parameters", module.Parameters.ToDictionary(x => x.Name, x => x.Value));
         if (outputType == "build")
         {

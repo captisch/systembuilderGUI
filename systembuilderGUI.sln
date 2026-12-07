@@ -12,5 +12,6 @@ Global
 		{5BAC3810-CB50-415D-8332-ADDA99619D61}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5BAC3810-CB50-415D-8332-ADDA99619D61}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5BAC3810-CB50-415D-8332-ADDA99619D61}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5BAC3810-CB50-415D-8332-ADDA99619D61}.Release|Any CPU.Deploy.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

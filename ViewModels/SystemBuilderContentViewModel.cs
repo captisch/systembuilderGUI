@@ -144,7 +144,7 @@ public partial class SystemBuilderContentViewModel : ViewModelBase
                 externalSources.Add(file.Source);
                 File.Copy(file.Source, destinationFilePath, overwrite: true);
             }
-            // Maybe update file.Source to new copy of the verilog file.
+            // Maybe update file.Source to new copy of the Verilog file.
             // BUT there will be possible confusion over modules with same name but different source files. So maybe not.
         }
     }
