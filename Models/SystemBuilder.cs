@@ -20,8 +20,9 @@ public class SystemBuilder
                         $"-v \"{logFilePath}:/systembuilder/log.txt\" " +
                         $"-v \"{pathToDir}:/systembuilder/build\" " +                       // mount build directory to docker container
                         "liteximg:latest " +                                            // used docker image
-                        "sh -c " +                                                      // run command in shell
-                        "\". .venv/bin/activate && " +                                  // activate virtual environment
+                        "bash -c " +                                                    // run command in bash (sh has no pipefail)
+                        "\"set -o pipefail && " +                                       // exit code of the pipeline is the generator's, not tee's
+                        ". .venv/bin/activate && " +                                    // activate virtual environment
                         $"python3 litex_generator.py 2>&1 | tee log.txt\"" +                                // run LiteX generator script
                         "\n",                                                           // end of command
             UseShellExecute = true,

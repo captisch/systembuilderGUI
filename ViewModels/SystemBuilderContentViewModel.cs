@@ -184,13 +184,11 @@ public partial class SystemBuilderContentViewModel : ViewModelBase
     private async Task MakeOpenEyeAsync()
     {
         var path = Path.Combine(ProjectPath, "current_openEye_parameters.txt");
-        if (File.Exists(path))
-        {
-            //if previous OpenEye configuration exists, clean up old files
-            var headerPath = Path.Combine(ProjectPath, "OpenEye");
-            if (Directory.Exists(headerPath))
-                Directory.Delete(headerPath, true);
-        }
+        //clean up files of a previous OpenEye setup. Only the generated "hdl" folder is removed,
+        //so other files the user put into the OpenEye folder are kept.
+        var generatedHdlPath = Path.Combine(ProjectPath, "OpenEye", "hdl");
+        if (Directory.Exists(generatedHdlPath))
+            Directory.Delete(generatedHdlPath, true);
         using var process = StatusReporter.BeginProcess("Preparing OpenEye setup...");
         try
         {
