@@ -46,6 +46,7 @@
 
 - name          : auto_pll
   description   : Automatically instantiate PLL
+  tooltip       : "Generates the system clock from the reference clock with a PLL of the device. Only available for a real device (not Generic)."
   type          : Boolean
   defaultValue  : False
   access        : False

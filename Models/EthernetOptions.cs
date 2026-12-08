@@ -22,13 +22,13 @@ public static class EthernetOptions
     //PHYs that work on every real device (only SDR logic on FPGA I/Os)
     private static readonly string[] CommonPhys = ["MII", "RMII", "10BASE-T"];
 
-    //1000BASE-X PHYs, one per transceiver type of the device family
+    //1000BASE-X PHYs, one per transceiver type of the device family.
+    //"1000BASE-X (GateMate SerDes)" is supported by the backend, but not offered in the GUI for now.
     private static readonly Dictionary<string, string[]> TransceiverPhys = new()
     {
         ["XilinxS7"]  = ["1000BASE-X (Artix-7 GTP)", "1000BASE-X (Kintex-7 GTX)"],
         ["XilinxUS"]  = ["1000BASE-X (UltraScale GTH)"],
         ["XilinxUSP"] = ["1000BASE-X (UltraScale+ GTH)", "1000BASE-X (UltraScale+ GTY)"],
-        ["Gatemate"]  = ["1000BASE-X (GateMate SerDes)"],
     };
 
     public static IEnumerable<string> PhysForDevice(string? device)
@@ -47,7 +47,6 @@ public static class EthernetOptions
         ["1000BASE-X (UltraScale GTH)"]  = ["200e6", "156.25e6"],
         ["1000BASE-X (UltraScale+ GTH)"] = ["200e6", "156.25e6"],
         ["1000BASE-X (UltraScale+ GTY)"] = ["200e6", "156.25e6"],
-        ["1000BASE-X (GateMate SerDes)"] = ["100e6"],
     };
 
     public static IEnumerable<string> RefclkFreqsForPhy(string? phy) =>

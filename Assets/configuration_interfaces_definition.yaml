@@ -63,7 +63,8 @@
 #Ethernet (LiteEth). Only available for real devices, not for "Generic".
 #eth_mode: "Etherbone+MAC" (hybrid mode, software MAC for the CPU) is only offered with a CPU (see EthernetOptions.cs)
 - name          : eth_mode
-  description   : Ethernet core (requires a real device; Etherbone+MAC requires a CPU)
+  description   : Ethernet core
+  tooltip       : "Only available for a real device (not Generic). Etherbone: hardware UDP/IP stack with a Wishbone master, no CPU needed. Etherbone+MAC: additionally a software MAC for the CPU on the same PHY (hybrid mode), only available with a CPU."
   type          : OptionList
   defaultValue  : "None"
   options       : ["None", "Etherbone", "Etherbone+MAC"]
@@ -73,7 +74,8 @@
 
 #eth_phy: the 1000BASE-X PHYs offered depend on the device (see EthernetOptions.cs)
 - name          : eth_phy
-  description   : Ethernet PHY (RMII reference clock is an input; 10BASE-T needs sys_clk_freq = n x 20 MHz >= 60 MHz)
+  description   : Ethernet PHY
+  tooltip       : "MII/RMII: external PHY chip; with RMII the 50 MHz reference clock is an input. 10BASE-T: no PHY chip, needs a system clock of n x 20 MHz and at least 60 MHz. 1000BASE-X: transceiver of the device (Xilinx only)."
   type          : OptionList
   defaultValue  : "RMII"
   options       : ["MII", "RMII", "10BASE-T"]
@@ -81,7 +83,8 @@
   dependsOn     : "eth_mode"
 
 - name          : eth_refclk_freq
-  description   : Transceiver reference clock frequency (1000BASE-X)
+  description   : Transceiver reference clock
+  tooltip       : "Frequency of the transceiver reference clock; only used by the 1000BASE-X PHYs."
   type          : OptionList
   defaultValue  : ""
   options       : []
@@ -96,7 +99,8 @@
   dependsOn     : "eth_mode"
 
 - name          : eth_mac_address
-  description   : Ethernet MAC address (48 bit)
+  description   : Ethernet MAC address
+  tooltip       : "48-bit MAC address of the Etherbone core, e.g. 0x10e2d5000000."
   type          : OpenString
   defaultValue  : "0x10e2d5000000"
   access        : False
@@ -111,21 +115,24 @@
 
 #Software MAC of the CPU in hybrid mode (Etherbone+MAC): needs its own MAC and IP address
 - name          : eth_cpu_mac_address
-  description   : CPU MAC address (hybrid mode, must differ from the Etherbone one)
+  description   : CPU MAC address
+  tooltip       : "MAC address of the CPU's software MAC in hybrid mode (Etherbone+MAC). Must differ from the Etherbone MAC address."
   type          : OpenString
   defaultValue  : "0x10e2d5000001"
   access        : False
   dependsOn     : "eth_mode"
 
 - name          : eth_cpu_local_ip
-  description   : CPU IP address (hybrid mode, must differ from the Etherbone one)
+  description   : CPU IP address
+  tooltip       : "IP address of the CPU in hybrid mode (Etherbone+MAC). Must differ from the Etherbone IP address."
   type          : OpenString
   defaultValue  : "192.168.1.51"
   access        : False
   dependsOn     : "eth_mode"
 
 - name          : eth_cpu_remote_ip
-  description   : Remote IP address for the CPU, e.g. TFTP server of the BIOS (hybrid mode)
+  description   : CPU remote IP address
+  tooltip       : "Remote IP address for the CPU in hybrid mode (Etherbone+MAC), e.g. the TFTP server the BIOS boots from."
   type          : OpenString
   defaultValue  : "192.168.1.100"
   access        : False
@@ -163,13 +170,15 @@
 #Settings related to system bus interfaces
 
 - name          : external_bus_slave_interface
-  description   : Add external bus slave interface (Periphery -> SoC)
+  description   : Add external bus slave interface
+  tooltip       : "Bus interface through which external periphery accesses the SoC (periphery -> SoC)."
   type          : Boolean
   defaultValue  : False
   access        : True
 
 - name          : external_bus_master_interface
-  description   : Add external bus master interface (SoC -> Periphery)
+  description   : Add external bus master interface
+  tooltip       : "Bus interface through which the SoC accesses external periphery (SoC -> periphery)."
   type          : Boolean
   defaultValue  : False
   access        : True

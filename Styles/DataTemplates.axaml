@@ -8,24 +8,36 @@
             
     <!-- Template für OpenString -->
     <DataTemplate x:Key="OpenStringItemTemplate" DataType="models:ConfigItem">
-        <Grid ColumnSpacing="8" IsEnabled="{Binding Access}" Margin="2">
+        <Grid ColumnSpacing="8" IsEnabled="{Binding Access}" Margin="2"
+              ToolTip.Tip="{Binding Tooltip}" ToolTip.ShowOnDisabled="True">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition SharedSizeGroup="Item"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="{Binding Description}" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Description}" VerticalAlignment="Center"/>
+                <!-- Marks items with a tooltip -->
+                <TextBlock Text="&#x24D8;" Opacity="0.6" VerticalAlignment="Center"
+                           IsVisible="{Binding Tooltip, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel>
             <TextBox Grid.Column="1" Text="{Binding Value, UpdateSourceTrigger=LostFocus, Mode=TwoWay}" VerticalAlignment="Center" />
         </Grid>
     </DataTemplate>
     
     <!-- Template für Boolean -->
     <DataTemplate x:Key="BooleanItemTemplate" DataType="models:ConfigItem">
-        <Grid ColumnSpacing="8" IsEnabled="{Binding Access}" Margin="2">
+        <Grid ColumnSpacing="8" IsEnabled="{Binding Access}" Margin="2"
+              ToolTip.Tip="{Binding Tooltip}" ToolTip.ShowOnDisabled="True">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition SharedSizeGroup="Item"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{Binding Description}" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Description}" VerticalAlignment="Center"/>
+                <!-- Marks items with a tooltip -->
+                <TextBlock Text="&#x24D8;" Opacity="0.6" VerticalAlignment="Center"
+                           IsVisible="{Binding Tooltip, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel>
             <CheckBox Grid.Column="1" VerticalAlignment="Center">
                 <CheckBox.IsChecked>
                     <Binding Path="Value" Mode="TwoWay" Converter="{StaticResource StringToBoolConverter}"/>
@@ -36,12 +48,18 @@
 
     <!-- Template für OptionList -->
     <DataTemplate x:Key="OptionListItemTemplate" DataType="models:ConfigItem">
-        <Grid ColumnSpacing="8" IsEnabled="{Binding Access}" Margin="2">
+        <Grid ColumnSpacing="8" IsEnabled="{Binding Access}" Margin="2"
+              ToolTip.Tip="{Binding Tooltip}" ToolTip.ShowOnDisabled="True">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition SharedSizeGroup="Item"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{Binding Description}" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Description}" VerticalAlignment="Center"/>
+                <!-- Marks items with a tooltip -->
+                <TextBlock Text="&#x24D8;" Opacity="0.6" VerticalAlignment="Center"
+                           IsVisible="{Binding Tooltip, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel>
             <ComboBox Grid.Column="1"
                       HorizontalAlignment="Stretch"
                       ItemsSource="{Binding Options}"
@@ -53,12 +71,18 @@
     
     <!-- Template für Integer -->
     <DataTemplate x:Key="IntegerItemTemplate" DataType="models:ConfigItem">
-        <Grid ColumnSpacing="8" IsEnabled="{Binding Access}" Margin="2">
+        <Grid ColumnSpacing="8" IsEnabled="{Binding Access}" Margin="2"
+              ToolTip.Tip="{Binding Tooltip}" ToolTip.ShowOnDisabled="True">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition SharedSizeGroup="Item"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{Binding Description}" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Description}" VerticalAlignment="Center"/>
+                <!-- Marks items with a tooltip -->
+                <TextBlock Text="&#x24D8;" Opacity="0.6" VerticalAlignment="Center"
+                           IsVisible="{Binding Tooltip, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel>
             <TextBox Grid.Column="1"
                      Text="{Binding Value, 
                             Mode=TwoWay, 
@@ -70,13 +94,19 @@
     
     <!-- Template für FilePath -->
     <DataTemplate x:Key="FilePathTemplate" DataType="models:ConfigItem">
-        <Grid ColumnSpacing="8" IsEnabled="{Binding Access}" Margin="2">
+        <Grid ColumnSpacing="8" IsEnabled="{Binding Access}" Margin="2"
+              ToolTip.Tip="{Binding Tooltip}" ToolTip.ShowOnDisabled="True">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition SharedSizeGroup="Item"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{Binding Description}" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Description}" VerticalAlignment="Center"/>
+                <!-- Marks items with a tooltip -->
+                <TextBlock Text="&#x24D8;" Opacity="0.6" VerticalAlignment="Center"
+                           IsVisible="{Binding Tooltip, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel>
             <Button Grid.Column="1"
                     Content="Choose..."
                     Command="{Binding Path=$parent[UserControl].((vm:SystemBuilderContentViewModel)DataContext).ChooseOutputDirectoryOfConfigCommand}"
@@ -319,12 +349,18 @@
     
     <!-- Optional: Fallback-Template für andere Typen -->
     <DataTemplate x:Key="DefaultItemTemplate" DataType="models:ConfigItem">
-        <Grid ColumnSpacing="8" IsEnabled="{Binding Access}" Margin="2">
+        <Grid ColumnSpacing="8" IsEnabled="{Binding Access}" Margin="2"
+              ToolTip.Tip="{Binding Tooltip}" ToolTip.ShowOnDisabled="True">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition SharedSizeGroup="Item"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{Binding Description}" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Description}" VerticalAlignment="Center"/>
+                <!-- Marks items with a tooltip -->
+                <TextBlock Text="&#x24D8;" Opacity="0.6" VerticalAlignment="Center"
+                           IsVisible="{Binding Tooltip, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel>
             <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" VerticalAlignment="Center"/>
         </Grid>
     </DataTemplate>

@@ -46,6 +46,10 @@ public partial class ConfigItem : ObservableObject
 
     [ObservableProperty] private string? description;
 
+    //Optional supplemental information, shown as a tooltip on the item (YAML key "tooltip"),
+    //so that the description itself can stay short
+    [ObservableProperty] private string? tooltip;
+
     [ObservableProperty] private bool? access;
     
     [ObservableProperty] private string? dependsOn;
