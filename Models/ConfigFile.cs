@@ -54,7 +54,14 @@ public partial class ConfigFile : ObservableObject
          * item control whether the user can access it.
          * Default case handles simple dependency on Boolean variables. More complex conditions, e.g. for option lists
          * must be added as an explicit case (see "device" example).
+         * The item an option depends on may be defined in the same file or in the core items
+         * (e.g. interface options that depend on "device"), so the core items must be loaded first.
          */
+        ConfigItem FindDependency(string name) =>
+            returnItems.FirstOrDefault(i => i.Name == name)
+            ?? CoreItems.FirstOrDefault(i => i.Name == name)
+            ?? throw new InvalidDataException($"Config item '{name}' (used in dependsOn) was not found.");
+
         foreach (var item in returnItems)
         {
             switch (item.DependsOn)
@@ -62,8 +69,11 @@ public partial class ConfigFile : ObservableObject
                 case null:
                     continue;
                 case "device":
-                    var device = returnItems.FirstOrDefault(i => i.Name == item.DependsOn) ?? throw new ArgumentNullException("returnItems.FirstOrDefault(i => i.Value == item.DependsOn)");
-                    item.EnableWhen(device, v => v is not "Generic");
+                    //Options that need a real device (e.g. auto_pll, Ethernet) are not available for "Generic"
+                    item.EnableWhen(FindDependency(item.DependsOn), v => v is not "Generic");
+                    break;
+                case "eth_mode":
+                    item.EnableWhen(FindDependency(item.DependsOn), v => v is not (null or "None"));
                     break;
                 case "cpu_type":
                     if (item.Name == "compile_software")

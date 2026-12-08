@@ -50,7 +50,8 @@
   defaultValue  : False
   access        : False
   dependsOn     : "device"
-  
+  resetWhenDisabled : True  #auto_pll is only available for real devices
+
 - name          : ref_clk_freq
   description   : Reference clock frequency
   type          : Integer

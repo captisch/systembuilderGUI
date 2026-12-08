@@ -49,7 +49,11 @@ public partial class ConfigItem : ObservableObject
     [ObservableProperty] private bool? access;
     
     [ObservableProperty] private string? dependsOn;
-    
+
+    //If true, the item is reset to its default value whenever it becomes inaccessible (see EnableWhen),
+    //so that no value of a disabled option ends up in the generated configuration.
+    [ObservableProperty] private bool resetWhenDisabled;
+
     public ObservableCollection<string?> Options { get; set; } = new ();
     
     private string ValidateEntry(string? entry)
@@ -93,13 +97,20 @@ public partial class ConfigItem : ObservableObject
     //Method to control access depending on other config elements
     public void EnableWhen(ConfigItem source, Func<string?, bool> condition)
     {
+        void Update()
+        {
+            Access = condition(source.Value);
+            if (Access == false && ResetWhenDisabled)
+                Value = DefaultValue;
+        }
+
         // Set the initial state manually
-        Access = condition(source.Value);
+        Update();
 
         source.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(Value))
-                Access = condition(source.Value);
+                Update();
         };
     }
     //Experimental method to set Values based on other items

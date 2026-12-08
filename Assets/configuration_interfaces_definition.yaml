@@ -60,6 +60,45 @@
   defaultValue  : False
   access        : True
 
+#Ethernet (LiteEth). Only available for real devices, not for "Generic".
+- name          : eth_mode
+  description   : Ethernet core (requires a real device)
+  type          : OptionList
+  defaultValue  : "None"
+  options       : ["None", "Etherbone"]
+  access        : False
+  dependsOn     : "device"
+  resetWhenDisabled : True
+
+- name          : eth_phy
+  description   : Ethernet PHY interface (RMII reference clock is an input from the PHY)
+  type          : OptionList
+  defaultValue  : "RMII"
+  options       : ["MII", "RMII"]
+  access        : False
+  dependsOn     : "eth_mode"
+
+- name          : eth_ip_address
+  description   : Ethernet IP address
+  type          : OpenString
+  defaultValue  : "192.168.1.50"
+  access        : False
+  dependsOn     : "eth_mode"
+
+- name          : eth_mac_address
+  description   : Ethernet MAC address (48 bit)
+  type          : OpenString
+  defaultValue  : "0x10e2d5000000"
+  access        : False
+  dependsOn     : "eth_mode"
+
+- name          : eth_udp_port
+  description   : Etherbone UDP port
+  type          : Integer
+  defaultValue  : 1234
+  access        : False
+  dependsOn     : "eth_mode"
+
 #CSR Settings
 - name          : csr_data_width
   description   : CSR data width in bits

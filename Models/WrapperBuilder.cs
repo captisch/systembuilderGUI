@@ -359,6 +359,10 @@ public class WrapperBuilder
             }
             */
         }
+        //Ethernet: the PHY pins depend on the selected PHY type, so instead of listing them here
+        //they are taken from the generated SoC module (all ports named eth_* / eth_clocks_*).
+        AddEthernetPorts(wrapperPorts);
+
         //Check the listed instances for connections to Wrapper
         foreach (Instance instance in instanceList)
         {
@@ -400,6 +404,32 @@ public class WrapperBuilder
             Name = wrapperName,
             Ports = wrapperPorts
         };
+    }
+
+    private void AddEthernetPorts(List<Port> wrapperPorts)
+    {
+        var ethMode = configFile.FindItemByName("eth_mode")?.Value;
+        if (ethMode is null or "None") return;
+
+        var mainSoc = instanceList.FirstOrDefault(i => i.InstanceName() == "main_soc");
+        if (mainSoc is null) return;
+
+        foreach (InstPort port in mainSoc.GetPorts())
+        {
+            if (!port.PortName.StartsWith("eth_")) continue;
+
+            string width = port.PortSize == 1 ? "1" : "[" + (port.PortSize - 1) + ":0]";
+            wrapperPorts.Add(new Port
+            {
+                Direction = port.PortDirection,
+                Type = PortTypes.none,
+                Width = width,
+                Name = port.PortName,
+                Signed = false
+            });
+            //Same name as the SoC port, so MakeWiring connects it to main_soc
+            wireList.Add(new Wire(port.PortName, port.PortSize, true, port.PortDirection == PortDirections.input));
+        }
     }
 
     private void MakeInstances()
