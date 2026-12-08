@@ -71,9 +71,38 @@ public partial class ConfigFile : ObservableObject
                 case "device":
                     //Options that need a real device (e.g. auto_pll, Ethernet) are not available for "Generic"
                     item.EnableWhen(FindDependency(item.DependsOn), v => v is not "Generic");
+                    if (item.Name == "eth_mode")
+                    {
+                        //Hybrid mode (software MAC for the CPU) only with a CPU; falls back to plain Etherbone
+                        item.OptionsFrom(FindDependency("cpu_type"), EthernetOptions.ModesForCpu,
+                            _ => EthernetOptions.ModeEtherbone);
+                    }
                     break;
                 case "eth_mode":
-                    item.EnableWhen(FindDependency(item.DependsOn), v => v is not (null or "None"));
+                    var ethMode = FindDependency(item.DependsOn);
+                    if (item.Name?.StartsWith("eth_cpu_") == true)
+                    {
+                        //Settings of the CPU's software MAC: hybrid mode only
+                        item.EnableWhen(ethMode, v => v == EthernetOptions.ModeHybrid);
+                    }
+                    else
+                    {
+                        item.EnableWhen(ethMode, v => v is not (null or EthernetOptions.ModeNone));
+                    }
+                    if (item.Name == "eth_phy")
+                    {
+                        //The available PHYs depend on the device (transceivers)
+                        item.OptionsFrom(FindDependency("device"), EthernetOptions.PhysForDevice,
+                            options => options.Contains(item.DefaultValue ?? "") ? item.DefaultValue : options.FirstOrDefault());
+                    }
+                    break;
+                case "eth_phy":
+                    //Reference clock of the transceiver PHYs: options depend on the PHY
+                    var ethPhy = FindDependency(item.DependsOn);
+                    item.EnableWhenAll(
+                        (FindDependency("eth_mode"), v => v is not (null or EthernetOptions.ModeNone)),
+                        (ethPhy, EthernetOptions.NeedsRefclk));
+                    item.OptionsFrom(ethPhy, EthernetOptions.RefclkFreqsForPhy, options => options.FirstOrDefault());
                     break;
                 case "cpu_type":
                     if (item.Name == "compile_software")

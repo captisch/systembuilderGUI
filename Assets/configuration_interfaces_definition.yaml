@@ -61,22 +61,32 @@
   access        : True
 
 #Ethernet (LiteEth). Only available for real devices, not for "Generic".
+#eth_mode: "Etherbone+MAC" (hybrid mode, software MAC for the CPU) is only offered with a CPU (see EthernetOptions.cs)
 - name          : eth_mode
-  description   : Ethernet core (requires a real device)
+  description   : Ethernet core (requires a real device; Etherbone+MAC requires a CPU)
   type          : OptionList
   defaultValue  : "None"
-  options       : ["None", "Etherbone"]
+  options       : ["None", "Etherbone", "Etherbone+MAC"]
   access        : False
   dependsOn     : "device"
   resetWhenDisabled : True
 
+#eth_phy: the 1000BASE-X PHYs offered depend on the device (see EthernetOptions.cs)
 - name          : eth_phy
-  description   : Ethernet PHY interface (RMII reference clock is an input from the PHY)
+  description   : Ethernet PHY (RMII reference clock is an input; 10BASE-T needs sys_clk_freq = n x 20 MHz >= 60 MHz)
   type          : OptionList
   defaultValue  : "RMII"
-  options       : ["MII", "RMII"]
+  options       : ["MII", "RMII", "10BASE-T"]
   access        : False
   dependsOn     : "eth_mode"
+
+- name          : eth_refclk_freq
+  description   : Transceiver reference clock frequency (1000BASE-X)
+  type          : OptionList
+  defaultValue  : ""
+  options       : []
+  access        : False
+  dependsOn     : "eth_phy"
 
 - name          : eth_ip_address
   description   : Ethernet IP address
@@ -96,6 +106,28 @@
   description   : Etherbone UDP port
   type          : Integer
   defaultValue  : 1234
+  access        : False
+  dependsOn     : "eth_mode"
+
+#Software MAC of the CPU in hybrid mode (Etherbone+MAC): needs its own MAC and IP address
+- name          : eth_cpu_mac_address
+  description   : CPU MAC address (hybrid mode, must differ from the Etherbone one)
+  type          : OpenString
+  defaultValue  : "0x10e2d5000001"
+  access        : False
+  dependsOn     : "eth_mode"
+
+- name          : eth_cpu_local_ip
+  description   : CPU IP address (hybrid mode, must differ from the Etherbone one)
+  type          : OpenString
+  defaultValue  : "192.168.1.51"
+  access        : False
+  dependsOn     : "eth_mode"
+
+- name          : eth_cpu_remote_ip
+  description   : Remote IP address for the CPU, e.g. TFTP server of the BIOS (hybrid mode)
+  type          : OpenString
+  defaultValue  : "192.168.1.100"
   access        : False
   dependsOn     : "eth_mode"
 

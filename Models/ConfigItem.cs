@@ -124,8 +124,35 @@ public partial class ConfigItem : ObservableObject
         };
     }
     
+    //Same as EnableWhen, but the item is only accessible if all conditions are met
+    public void EnableWhenAll(params (ConfigItem Source, Func<string?, bool> Condition)[] conditions)
+    {
+        void Update()
+        {
+            Access = conditions.All(c => c.Condition(c.Source.Value));
+            if (Access == false && ResetWhenDisabled)
+                Value = DefaultValue;
+        }
+
+        Update();
+
+        foreach (var (source, _) in conditions)
+        {
+            source.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(Value))
+                    Update();
+            };
+        }
+    }
+
+    /*
+     * fallback: chooses the new value if the current one is not among the new options
+     * (gets the new options; default: no value).
+     */
     public void OptionsFrom(ConfigItem source,
-        Func<string?, IEnumerable<string>> optionsProvider)
+        Func<string?, IEnumerable<string>> optionsProvider,
+        Func<List<string>, string?>? fallback = null)
     {
         void Update()
         {
@@ -135,8 +162,10 @@ public partial class ConfigItem : ObservableObject
             foreach (var o in newOptions)
                 Options.Add(o);
 
-            // If old value is no longer valid, reset
-            if (Value is not null && !newOptions.Contains(Value))
+            // If old value is no longer valid (or missing, when a fallback is given), reset
+            if (fallback is not null && (Value is null || !newOptions.Contains(Value)))
+                Value = fallback(newOptions);
+            else if (Value is not null && !newOptions.Contains(Value))
                 Value = null;
         }
 
