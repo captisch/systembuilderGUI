@@ -72,296 +72,157 @@ public class WrapperBuilder
         wireList.Add(new Wire ("clk", 1, true, true));
         wireList.Add(new Wire ("rst", 1, true, true));
         
-        //now check for non-submodule ports
-        foreach (ConfigItem item in configFile.Interfaces)
-        {
-            //TODO: Find a way to do this more elegantly, ideally with the info stored in a separate file
-            if (item is { Name: "no_uart", Value: "False" })
-            {
-                //Debug:
-                //Console.WriteLine("Found uart!");
-                
-                //This means the main SoC has a uart and we should make ports for that
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.input,
-                    Type = PortTypes.none,
-                    Width = "1",
-                    Name = "uart_rx",
-                    Signed = false
-                });
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.output,
-                    Type = PortTypes.none,
-                    Width = "1",
-                    Name = "uart_tx",
-                    Signed = false
-                });
-                wireList.Add(new Wire ("uart_rx", 1, true, true));
-                wireList.Add(new Wire ("uart_tx", 1, true, false));
-            }
-            
-            //simple peripherals
-            if ((item is { Name: "soft_i2c", Value: "True" } or { Name: "hard_i2c", Value: "True" }))
-            {
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.inout,
-                    Type = PortTypes.none,
-                    Width = "1",
-                    Name = item.Name +"_i2cmaster_sda",
-                    Signed = false
-                });
-                wireList.Add(new Wire (item.Name+"_i2cmaster_sda", 1, true, false));
-                
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.inout,
-                    Type = PortTypes.none,
-                    Width = "1",
-                    Name = item.Name + "_i2cmaster_scl",
-                    Signed = false
-                });
-                wireList.Add(new Wire (item.Name + "_i2cmaster_scl", 1, true, false));
-            }
-            
-            if (item is { Name: "soft_spi", Value: "True" } or { Name: "hard_spi", Value: "True" })
-            {
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.output,
-                    Type = PortTypes.none,
-                    Width = "1",
-                    Name = item.Name + "_master_clk",
-                    Signed = false
-                });
-                wireList.Add(new Wire (item.Name + "_master_clk", 1, true, false));
-                
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.output,
-                    Type = PortTypes.none,
-                    Width = "1",
-                    Name = item.Name + "_master_cs_n",
-                    Signed = false
-                });
-                wireList.Add(new Wire (item.Name + "_master_cs_n", 1, true, false));
-                
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.input,
-                    Type = PortTypes.none,
-                    Width = "1",
-                    Name = item.Name + "_master_miso",
-                    Signed = false
-                });
-                wireList.Add(new Wire (item.Name + "_master_miso", 1, true, false));
-                
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.output,
-                    Type = PortTypes.none,
-                    Width = "1",
-                    Name = item.Name + "_master_mosi",
-                    Signed = false
-                });
-                wireList.Add(new Wire (item.Name + "_master_mosi", 1, true, false));
-            }
-            if (item is { Name: "SDcard", Value: "True" })
-            {
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.input,
-                    Type = PortTypes.none,
-                    Width = "1",
-                    Name = "sdcard_cd",
-                    Signed = false
-                });
-                wireList.Add(new Wire ("sdcard_cd", 1, true, true));
-                
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.output,
-                    Type = PortTypes.none,
-                    Width = "1",
-                    Name = "sdcard_clk",
-                    Signed = false
-                });
-                wireList.Add(new Wire ("sdcard_clk", 1, true, false));
-                
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.inout,
-                    Type = PortTypes.none,
-                    Width = "1",
-                    Name = "sdcard_cmd",
-                    Signed = false
-                });
-                wireList.Add(new Wire ("sdcard_cmd", 1, true, false));
-                
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.inout,
-                    Type = PortTypes.none,
-                    Width = "[3:0]",
-                    Name = "sdcard_data",
-                    Signed = false
-                });
-                wireList.Add(new Wire ("sdcard_data", 4, true, false));
-            }
-            /*bus interfaces can be automatically connected to top level with this
-             but unfortunately I realized a little too late that's not very useful
-            if (item is { Name: "external_bus_master_interface", Value: "True" })
-            {
-                //first, check for bus specification
-                //string busStandard = "wishbone"; !!! currently only wishbone is supported !!!       
-                int busDataWidth = 32;      //initialize with default value
-                int busAddressWidth = 32;
-                int selectWidth = 8;
-                foreach (ConfigItem key in configFile.items)
-                {
-                    switch (key.Name)
-                    {
-                        //if  (key.Name == "bus_standard"){}    dummy for bus_standard
-                        case "bus_data_width":
-                            busDataWidth = int.Parse(key.Value);
-                            break;
-                        case "bus_address_width":
-                            busAddressWidth = int.Parse(key.Value);
-                            break;
-                    }
-                }
+        //Ports of the LiteX peripherals (UART, I2C, SPI, SDcard, Ethernet), see SocPeripherals
+        AddPeripheralPorts(wrapperPorts);
 
-                selectWidth = (busDataWidth / 8)-1; 
-                //Note: LiteX uses Python's floor division (sel_width = data_width // 8)
-                //With positive numbers, integer division works the same
-                
-                //create string for verilog size info in the shape "[width-1 : 0]"
-                busDataWidth -= 1;  
-                busAddressWidth -= 1;
-                string dataWidth = "[" + busDataWidth.ToString() + ":0]";
-                string addressWidth = "[" + busAddressWidth.ToString() + ":0]";
-                string selWidth = "[" + selectWidth.ToString() + ":0]";
-                //restore proper integer values for wire declaration later
-                selectWidth += 1;
-                busDataWidth += 1;
-                busAddressWidth += 1;
-                
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.input,
-                    Type = PortTypes.none,
-                    Width = "1",
-                    Name = "mmap_bus_m_ack",
-                    Signed = false
-                });
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.output,
-                    Type = PortTypes.none,
-                    Width = addressWidth,
-                    Name = "mmap_bus_m_adr",
-                    Signed = false
-                });
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.output,
-                    Type = PortTypes.none,
-                    Width = "[1:0]",    //width of bte is fixed at 2
-                    Name = "mmap_bus_m_bte",
-                    Signed = false
-                });
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.output,
-                    Type = PortTypes.none,
-                    Width = "[2:0]",    //width of cti is fixed at 3
-                    Name = "mmap_bus_m_cti",
-                    Signed = false
-                });
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.output,
-                    Type = PortTypes.none,
-                    Width = "1",    
-                    Name = "mmap_bus_m_cyc",
-                    Signed = false
-                });
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.input,
-                    Type = PortTypes.none,
-                    Width = dataWidth,    
-                    Name = "mmap_bus_m_dat_r",
-                    Signed = false
-                });
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.output,
-                    Type = PortTypes.none,
-                    Width = dataWidth,    
-                    Name = "mmap_bus_m_dat_w",
-                    Signed = false
-                });
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.input,
-                    Type = PortTypes.none,
-                    Width = "1",    
-                    Name = "mmap_bus_m_err",
-                    Signed = false
-                });
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.output,
-                    Type = PortTypes.none,
-                    Width = selWidth,    
-                    Name = "mmap_bus_m_sel",
-                    Signed = false
-                });
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.output,
-                    Type = PortTypes.none,
-                    Width = "1",    
-                    Name = "mmap_bus_m_stb",
-                    Signed = false
-                });
-                
-                wrapperPorts.Add(new Port
-                {
-                    Direction = PortDirections.output,
-                    Type = PortTypes.none,
-                    Width = "1",    
-                    Name = "mmap_bus_m_we",
-                    Signed = false
-                });
-                
-                wireList.Add(new Wire ("mmap_bus_m_ack", 1, true, true));
-                wireList.Add(new Wire ("mmap_bus_m_adr", busAddressWidth , true, false));
-                wireList.Add(new Wire ("mmap_bus_m_bte", 2 , true, false));
-                wireList.Add(new Wire ("mmap_bus_m_cti", 3 , true, false));
-                wireList.Add(new Wire ("mmap_bus_m_cyc", 1 , true, false));
-                wireList.Add(new Wire ("mmap_bus_m_dat_r", busDataWidth, true, true));
-                wireList.Add(new Wire ("mmap_bus_m_dat_w", busDataWidth, true, false));
-                wireList.Add(new Wire ("mmap_bus_m_err", 1, true, true));
-                wireList.Add(new Wire ("mmap_bus_m_sel", selectWidth, true, false));
-                wireList.Add(new Wire ("mmap_bus_m_stb", 1 , true, false));
-                wireList.Add(new Wire ("mmap_bus_m_we", 1 , true, false));
-            }
-            
-            if (item is { Name: "external_bus_slave_interface", Value: "True" })
+        /*bus interfaces can be automatically connected to top level with this
+         but unfortunately I realized a little too late that's not very useful
+        if (item is { Name: "external_bus_master_interface", Value: "True" })
+        {
+            //first, check for bus specification
+            //string busStandard = "wishbone"; !!! currently only wishbone is supported !!!       
+            int busDataWidth = 32;      //initialize with default value
+            int busAddressWidth = 32;
+            int selectWidth = 8;
+            foreach (ConfigItem key in configFile.items)
             {
-                //analogous to "external_master_interface"
-                //but probably both are useless in most cases because this is only for the wrapper ports and
-                //usually this bus doesn't go outside the FPGA...
+                switch (key.Name)
+                {
+                    //if  (key.Name == "bus_standard"){}    dummy for bus_standard
+                    case "bus_data_width":
+                        busDataWidth = int.Parse(key.Value);
+                        break;
+                    case "bus_address_width":
+                        busAddressWidth = int.Parse(key.Value);
+                        break;
+                }
             }
-            */
+
+            selectWidth = (busDataWidth / 8)-1; 
+            //Note: LiteX uses Python's floor division (sel_width = data_width // 8)
+            //With positive numbers, integer division works the same
+            
+            //create string for verilog size info in the shape "[width-1 : 0]"
+            busDataWidth -= 1;  
+            busAddressWidth -= 1;
+            string dataWidth = "[" + busDataWidth.ToString() + ":0]";
+            string addressWidth = "[" + busAddressWidth.ToString() + ":0]";
+            string selWidth = "[" + selectWidth.ToString() + ":0]";
+            //restore proper integer values for wire declaration later
+            selectWidth += 1;
+            busDataWidth += 1;
+            busAddressWidth += 1;
+            
+            wrapperPorts.Add(new Port
+            {
+                Direction = PortDirections.input,
+                Type = PortTypes.none,
+                Width = "1",
+                Name = "mmap_bus_m_ack",
+                Signed = false
+            });
+            wrapperPorts.Add(new Port
+            {
+                Direction = PortDirections.output,
+                Type = PortTypes.none,
+                Width = addressWidth,
+                Name = "mmap_bus_m_adr",
+                Signed = false
+            });
+            wrapperPorts.Add(new Port
+            {
+                Direction = PortDirections.output,
+                Type = PortTypes.none,
+                Width = "[1:0]",    //width of bte is fixed at 2
+                Name = "mmap_bus_m_bte",
+                Signed = false
+            });
+            wrapperPorts.Add(new Port
+            {
+                Direction = PortDirections.output,
+                Type = PortTypes.none,
+                Width = "[2:0]",    //width of cti is fixed at 3
+                Name = "mmap_bus_m_cti",
+                Signed = false
+            });
+            wrapperPorts.Add(new Port
+            {
+                Direction = PortDirections.output,
+                Type = PortTypes.none,
+                Width = "1",    
+                Name = "mmap_bus_m_cyc",
+                Signed = false
+            });
+            wrapperPorts.Add(new Port
+            {
+                Direction = PortDirections.input,
+                Type = PortTypes.none,
+                Width = dataWidth,    
+                Name = "mmap_bus_m_dat_r",
+                Signed = false
+            });
+            wrapperPorts.Add(new Port
+            {
+                Direction = PortDirections.output,
+                Type = PortTypes.none,
+                Width = dataWidth,    
+                Name = "mmap_bus_m_dat_w",
+                Signed = false
+            });
+            wrapperPorts.Add(new Port
+            {
+                Direction = PortDirections.input,
+                Type = PortTypes.none,
+                Width = "1",    
+                Name = "mmap_bus_m_err",
+                Signed = false
+            });
+            wrapperPorts.Add(new Port
+            {
+                Direction = PortDirections.output,
+                Type = PortTypes.none,
+                Width = selWidth,    
+                Name = "mmap_bus_m_sel",
+                Signed = false
+            });
+            wrapperPorts.Add(new Port
+            {
+                Direction = PortDirections.output,
+                Type = PortTypes.none,
+                Width = "1",    
+                Name = "mmap_bus_m_stb",
+                Signed = false
+            });
+            
+            wrapperPorts.Add(new Port
+            {
+                Direction = PortDirections.output,
+                Type = PortTypes.none,
+                Width = "1",    
+                Name = "mmap_bus_m_we",
+                Signed = false
+            });
+            
+            wireList.Add(new Wire ("mmap_bus_m_ack", 1, true, true));
+            wireList.Add(new Wire ("mmap_bus_m_adr", busAddressWidth , true, false));
+            wireList.Add(new Wire ("mmap_bus_m_bte", 2 , true, false));
+            wireList.Add(new Wire ("mmap_bus_m_cti", 3 , true, false));
+            wireList.Add(new Wire ("mmap_bus_m_cyc", 1 , true, false));
+            wireList.Add(new Wire ("mmap_bus_m_dat_r", busDataWidth, true, true));
+            wireList.Add(new Wire ("mmap_bus_m_dat_w", busDataWidth, true, false));
+            wireList.Add(new Wire ("mmap_bus_m_err", 1, true, true));
+            wireList.Add(new Wire ("mmap_bus_m_sel", selectWidth, true, false));
+            wireList.Add(new Wire ("mmap_bus_m_stb", 1 , true, false));
+            wireList.Add(new Wire ("mmap_bus_m_we", 1 , true, false));
         }
-        //Ethernet: the PHY pins depend on the selected PHY type, so instead of listing them here
-        //they are taken from the generated SoC module (all ports named eth_* / eth_clocks_*).
-        AddEthernetPorts(wrapperPorts);
+        
+        if (item is { Name: "external_bus_slave_interface", Value: "True" })
+        {
+            //analogous to "external_master_interface"
+            //but probably both are useless in most cases because this is only for the wrapper ports and
+            //usually this bus doesn't go outside the FPGA...
+        }
+        */
 
         //Check the listed instances for connections to Wrapper
         foreach (Instance instance in instanceList)
@@ -406,30 +267,56 @@ public class WrapperBuilder
         };
     }
 
-    private void AddEthernetPorts(List<Port> wrapperPorts)
-    {
-        var ethMode = configFile.FindItemByName("eth_mode")?.Value;
-        if (ethMode is null or "None") return;
+    /*
+     * LiteX peripherals whose pads become ports of the generated SoC module.
+     * PortPrefix is the pad name used in litex_generator.py followed by "_". Names, directions and widths
+     * of the ports are taken from the generated Verilog, so they only have to be defined once (in LiteX).
+     * To support a new peripheral, add a line here.
+     */
+    private static readonly (string Name, Func<ConfigFile, bool> IsEnabled, string PortPrefix)[] SocPeripherals =
+    [
+        ("UART",     c => HasValue(c, "no_uart", "False"),                                   "uart_"),
+        ("I2C",      c => HasValue(c, "soft_i2c", "True") || HasValue(c, "hard_i2c", "True"), "i2cmaster_"),
+        ("SPI",      c => HasValue(c, "soft_spi", "True") || HasValue(c, "hard_spi", "True"), "spimaster_"),
+        ("SDcard",   c => HasValue(c, "SDcard", "True"),                                     "sdcard_"),
+        ("Ethernet", c => c.FindItemByName("eth_mode")?.Value is not (null or "None"),       "eth_"),
+    ];
 
+    private static bool HasValue(ConfigFile config, string itemName, string value) =>
+        config.FindItemByName(itemName)?.Value == value;
+
+    private void AddPeripheralPorts(List<Port> wrapperPorts)
+    {
+        //MakeInstances must have been run, so that the generated SoC module is known
         var mainSoc = instanceList.FirstOrDefault(i => i.InstanceName() == "main_soc");
         if (mainSoc is null) return;
 
-        foreach (InstPort port in mainSoc.GetPorts())
+        foreach (var peripheral in SocPeripherals)
         {
-            if (!port.PortName.StartsWith("eth_")) continue;
+            if (!peripheral.IsEnabled(configFile)) continue;
 
-            string width = port.PortSize == 1 ? "1" : "[" + (port.PortSize - 1) + ":0]";
-            wrapperPorts.Add(new Port
-            {
-                Direction = port.PortDirection,
-                Type = PortTypes.none,
-                Width = width,
-                Name = port.PortName,
-                Signed = false
-            });
-            //Same name as the SoC port, so MakeWiring connects it to main_soc
-            wireList.Add(new Wire(port.PortName, port.PortSize, true, port.PortDirection == PortDirections.input));
+            var ports = mainSoc.GetPorts().Where(p => p.PortName.StartsWith(peripheral.PortPrefix)).ToList();
+            if (ports.Count == 0)
+                Debug.WriteLine($"{peripheral.Name} is enabled, but the SoC has no ports named {peripheral.PortPrefix}*");
+
+            foreach (InstPort port in ports)
+                AddWrapperPortForSoc(wrapperPorts, port);
         }
+    }
+
+    private void AddWrapperPortForSoc(List<Port> wrapperPorts, InstPort port)
+    {
+        string width = port.PortSize == 1 ? "1" : "[" + (port.PortSize - 1) + ":0]";
+        wrapperPorts.Add(new Port
+        {
+            Direction = port.PortDirection,
+            Type = PortTypes.none,
+            Width = width,
+            Name = port.PortName,
+            Signed = false
+        });
+        //Same name as the SoC port, so MakeWiring connects it to main_soc
+        wireList.Add(new Wire(port.PortName, port.PortSize, true, port.PortDirection == PortDirections.input));
     }
 
     private void MakeInstances()
