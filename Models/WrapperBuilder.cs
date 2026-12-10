@@ -280,6 +280,12 @@ public class WrapperBuilder
         ("SPI",      c => HasValue(c, "soft_spi", "True") || HasValue(c, "hard_spi", "True"), "spimaster_"),
         ("SDcard",   c => HasValue(c, "SDcard", "True"),                                     "sdcard_"),
         ("Ethernet", c => c.FindItemByName("eth_mode")?.Value is not (null or "None"),       "eth_"),
+        //DRAM pads: "sdram" for SDR (GENSDRPHY), "ddram" for the DDR PHYs, which also bring a PLL (pll_locked)
+        ("SDRAM",    c => HasValue(c, "dram_phy", "GENSDRPHY"),                                "sdram_"),
+        ("DDR DRAM", c => c.FindItemByName("dram_phy")?.Value is not (null or "None" or "GENSDRPHY"), "ddram_"),
+        ("DRAM PLL", c => c.FindItemByName("dram_phy")?.Value is not (null or "None" or "GENSDRPHY"), "pll_locked"),
+        //DRAM user ports: dram_port<N>_*, dram_user_clk/rst, dram_init_done/error
+        ("DRAM user ports", c => Enumerable.Range(0, 4).Any(i => c.FindItemByName($"dram_port{i}_type")?.Value is not (null or "None")), "dram_"),
     ];
 
     private static bool HasValue(ConfigFile config, string itemName, string value) =>

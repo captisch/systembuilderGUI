@@ -1,0 +1,58 @@
+# Option tables for DRAM (LiteDRAM), see OptionTables.cs for the format.
+# These must match DRAM_PHYS / DRAM_ELECTRICAL in litex_generator.py (SystemBuilder-Backend),
+# which checks every combination again.
+
+# dram_phy per device. GENSDRPHY (SDR SDRAM) only uses SDR logic and works on every real device;
+# the DDR PHYs need the I/O primitives of their device family.
+dram_phys:
+  Generic:     ["None"]
+  "*":         ["None", "GENSDRPHY"]
+  LatticeECP5: ["None", "GENSDRPHY", "ECP5DDRPHY"]
+  XilinxS7:    ["None", "GENSDRPHY", "A7DDRPHY", "K7DDRPHY", "V7DDRPHY"]
+  XilinxUS:    ["None", "GENSDRPHY", "USDDRPHY"]
+  XilinxUSP:   ["None", "GENSDRPHY", "USPDDRPHY"]
+
+# Memory types per PHY (first = default)
+dram_memtypes:
+  GENSDRPHY:  [SDR]
+  ECP5DDRPHY: [DDR3]
+  A7DDRPHY:   [DDR3, DDR2]
+  K7DDRPHY:   [DDR3, DDR2]
+  V7DDRPHY:   [DDR3, DDR2]
+  USDDRPHY:   [DDR4]
+  USPDDRPHY:  [DDR4]
+
+# Memory modules (chips or unbuffered DIMMs) of litedram/modules.py per memory type.
+# Registered DIMMs are not offered (they need additional PHY settings).
+dram_modules:
+  SDR:  [MT48LC16M16, MT48LC4M16, MT48LC32M8, IS42S16160, IS42S16320, IS42S32800J6, IS42VM32160G,
+         HY57V641620FTP, AS4C4M16, AS4C16M16, AS4C32M16, AS4C32M8, M12L64322A, M12L16161A,
+         EM638165, EM638325, EM636165, NDS36PT5, W9825G6KH6, W9812G6JB, W9864G6JT, W989D6DBGX6]
+  DDR2: [MT47H128M8, MT47H32M16, MT47H64M16, P3R1GE4JGF, K4T1G164QGBCE7]
+  DDR3: [MT41K128M16, MT41K64M16, MT41K256M16, MT41K512M16, MT41K256M8, MT41J128M16, MT41J256M16,
+         MT41J512M16, MT41J256M8, AS4C128M16, AS4C256M16D3A, AS4C256M16D3C, IMD128M16R39CG8GNF,
+         K4B1G0446F, K4B2G1646F, H5TC4G63CFR, H5TQ4G63CFR, H5TQ4G63EFR, IS43TR16128B, IS43TR16256A,
+         IS43TR16512B, MT8JTF12864, MT8KTF51264, MT16KTF1G64HZ, MT18KSF1G72HZ]
+  DDR4: [EDY4016A, MT40A256M16, MT40A512M16, MT40A2G16, MT40A512M8, MT40A1G8, MT40A2G8,
+         KVR21SE15S84, MTA4ATF51264HZ]
+
+# Reference clock of the IDELAYCTRL per PHY (first = default). The PHYs listed here are the ones
+# that use dram_iodelay_clk_freq, dram_cmd_latency and dram_speedgrade (Xilinx).
+dram_iodelay_clk_freqs:
+  A7DDRPHY:  ["200e6", "300e6", "400e6"]
+  K7DDRPHY:  ["200e6", "300e6", "400e6"]
+  V7DDRPHY:  ["200e6", "300e6", "400e6"]
+  USDDRPHY:  ["200e6", "300e6"]
+  USPDDRPHY: ["300e6"]
+
+# Termination and driver strength per memory type, written to the mode registers at initialization.
+# "default" keeps the default of LiteDRAM. Only DDR3 and DDR4 have these settings.
+dram_rtt_nom:
+  DDR3: [default, disabled, 20ohm, 30ohm, 40ohm, 60ohm, 120ohm]
+  DDR4: [default, disabled, 34ohm, 40ohm, 48ohm, 60ohm, 80ohm, 120ohm, 240ohm]
+dram_rtt_wr:
+  DDR3: [default, disabled, 60ohm, 120ohm]
+  DDR4: [default, disabled, 80ohm, 120ohm, 240ohm, high-z]
+dram_ron:
+  DDR3: [default, 34ohm, 40ohm]
+  DDR4: [default, 34ohm, 48ohm]

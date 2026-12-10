@@ -1,0 +1,14 @@
+# Option tables for the CPU settings (see OptionTables.cs for the format).
+# Referenced from the item definitions with optionsFrom, e.g. table: "options/cpu.yaml#cpu_variants".
+
+# CPU variants that LiteX offers for each cpu_type
+cpu_variants:
+  vexriscv:    [standard, minimal, lite, full, linux, secure]
+  picorv32:    [standard, minimal]
+  naxriscv:    [standard]
+  serv:        [standard, mdu]
+  cva6:        [standard, standard32, full]
+  openc906:    [standard]
+  rocket:      [small, medium, linux, full]
+  blackparrot: [standard]
+  "None":      [standard]

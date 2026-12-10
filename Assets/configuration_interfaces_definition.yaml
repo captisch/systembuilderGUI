@@ -12,7 +12,7 @@
   defaultValue  : "serial"
   options       : ["serial", "uart"]
   access        : True
-  dependsOn     : "no_uart"
+  enabledWhen   : [{item: no_uart, in: ["False"]}]
   
 #This does not need to be an OptionList, but it seems sensible to just offer standard rates
 - name          : uart_baudrate
@@ -20,7 +20,7 @@
   type          : OptionList
   defaultValue  : 115200
   options       : [230400, 115200, 57600, 38400, 19200, 9600]
-  dependsOn     : "no_uart"  
+  enabledWhen   : [{item: no_uart, in: ["False"]}]
 
 #LiteX generic interfaces
 - name          : soft_i2c
@@ -40,7 +40,7 @@
   type          : Boolean
   defaultValue  : False
   access        : True
-  dependsOn     : "hard_i2c" 
+  enabledWhen   : [{item: hard_i2c, in: ["True"]}]
   
 - name          : soft_spi
   description   : Use software SPI
@@ -61,7 +61,7 @@
   access        : True
 
 #Ethernet (LiteEth). Only available for real devices, not for "Generic".
-#eth_mode: "Etherbone+MAC" (hybrid mode, software MAC for the CPU) is only offered with a CPU (see EthernetOptions.cs)
+#eth_mode: "Etherbone+MAC" (hybrid mode, software MAC for the CPU) is only offered with a CPU (see options/ethernet.yaml)
 - name          : eth_mode
   description   : Ethernet core
   tooltip       : "Only available for a real device (not Generic). Etherbone: hardware UDP/IP stack with a Wishbone master, no CPU needed. Etherbone+MAC: additionally a software MAC for the CPU on the same PHY (hybrid mode), only available with a CPU."
@@ -69,10 +69,11 @@
   defaultValue  : "None"
   options       : ["None", "Etherbone", "Etherbone+MAC"]
   access        : False
-  dependsOn     : "device"
+  enabledWhen   : [{item: device, notIn: ["Generic"]}]
+  optionsFrom   : {item: cpu_type, table: "options/ethernet.yaml#eth_modes", fallback: "Etherbone"}
   resetWhenDisabled : True
 
-#eth_phy: the 1000BASE-X PHYs offered depend on the device (see EthernetOptions.cs)
+#eth_phy: the 1000BASE-X PHYs offered depend on the device (see options/ethernet.yaml)
 - name          : eth_phy
   description   : Ethernet PHY
   tooltip       : "MII/RMII: external PHY chip; with RMII the 50 MHz reference clock is an input. 10BASE-T: no PHY chip, needs a system clock of n x 20 MHz and at least 60 MHz. 1000BASE-X: transceiver of the device (Xilinx only)."
@@ -80,7 +81,8 @@
   defaultValue  : "RMII"
   options       : ["MII", "RMII", "10BASE-T"]
   access        : False
-  dependsOn     : "eth_mode"
+  enabledWhen   : [{item: eth_mode, notIn: ["None"]}]
+  optionsFrom   : {item: device, table: "options/ethernet.yaml#eth_phys"}
 
 - name          : eth_refclk_freq
   description   : Transceiver reference clock
@@ -89,14 +91,15 @@
   defaultValue  : ""
   options       : []
   access        : False
-  dependsOn     : "eth_phy"
+  enabledWhen   : [{item: eth_mode, notIn: ["None"]}, {item: eth_phy, inTable: "options/ethernet.yaml#eth_refclk_freqs"}]
+  optionsFrom   : {item: eth_phy, table: "options/ethernet.yaml#eth_refclk_freqs", fallback: first}
 
 - name          : eth_ip_address
   description   : Ethernet IP address
   type          : OpenString
   defaultValue  : "192.168.1.50"
   access        : False
-  dependsOn     : "eth_mode"
+  enabledWhen   : [{item: eth_mode, notIn: ["None"]}]
 
 - name          : eth_mac_address
   description   : Ethernet MAC address
@@ -104,14 +107,14 @@
   type          : OpenString
   defaultValue  : "0x10e2d5000000"
   access        : False
-  dependsOn     : "eth_mode"
+  enabledWhen   : [{item: eth_mode, notIn: ["None"]}]
 
 - name          : eth_udp_port
   description   : Etherbone UDP port
   type          : Integer
   defaultValue  : 1234
   access        : False
-  dependsOn     : "eth_mode"
+  enabledWhen   : [{item: eth_mode, notIn: ["None"]}]
 
 #Software MAC of the CPU in hybrid mode (Etherbone+MAC): needs its own MAC and IP address
 - name          : eth_cpu_mac_address
@@ -120,7 +123,7 @@
   type          : OpenString
   defaultValue  : "0x10e2d5000001"
   access        : False
-  dependsOn     : "eth_mode"
+  enabledWhen   : [{item: eth_mode, in: ["Etherbone+MAC"]}]
 
 - name          : eth_cpu_local_ip
   description   : CPU IP address
@@ -128,7 +131,7 @@
   type          : OpenString
   defaultValue  : "192.168.1.51"
   access        : False
-  dependsOn     : "eth_mode"
+  enabledWhen   : [{item: eth_mode, in: ["Etherbone+MAC"]}]
 
 - name          : eth_cpu_remote_ip
   description   : CPU remote IP address
@@ -136,7 +139,7 @@
   type          : OpenString
   defaultValue  : "192.168.1.100"
   access        : False
-  dependsOn     : "eth_mode"
+  enabledWhen   : [{item: eth_mode, in: ["Etherbone+MAC"]}]
 
 #CSR Settings
 - name          : csr_data_width
@@ -188,21 +191,21 @@
   type          : OpenString
   defaultValue  : 0xa0000000
   access        : True
-  dependsOn     : "external_bus_master_interface" 
+  enabledWhen   : [{item: external_bus_master_interface, in: ["True"]}]
 
 - name          : external_bus_region_size
   description   : Size of external bus region
   type          : OpenString
   defaultValue  : 0x10000000
   access        : True
-  dependsOn     : "external_bus_master_interface"
+  enabledWhen   : [{item: external_bus_master_interface, in: ["True"]}]
 
 - name          : external_bus_region_cached
   description   : Activate cache for external bus region
   type          : Boolean
   defaultValue  : False
   access        : True
-  dependsOn     : "external_bus_master_interface"
+  enabledWhen   : [{item: external_bus_master_interface, in: ["True"]}]
   
 - name          : oe_dma_width
   description   : Width of OpenEye HW accelerator DMA bus

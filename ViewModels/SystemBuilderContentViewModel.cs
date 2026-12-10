@@ -281,12 +281,7 @@ public partial class SystemBuilderContentViewModel : ViewModelBase
     [RelayCommand]
     private Task ResetDefaults()
     {
-        foreach (var item in ConfigFile.CoreItems)
-        {
-            item.Value = item.DefaultValue ?? string.Empty;
-        }
-        
-        foreach (var item in ConfigFile.Interfaces)
+        foreach (var item in ConfigFile.AllItems)
         {
             item.Value = item.DefaultValue ?? string.Empty;
         }

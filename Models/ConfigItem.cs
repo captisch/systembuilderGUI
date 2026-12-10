@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -52,11 +54,13 @@ public partial class ConfigItem : ObservableObject
 
     [ObservableProperty] private bool? access;
     
-    [ObservableProperty] private string? dependsOn;
-
-    //If true, the item is reset to its default value whenever it becomes inaccessible (see EnableWhen),
+    //If true, the item is reset to its default value whenever it becomes inaccessible (see EnableWhenAll),
     //so that no value of a disabled option ends up in the generated configuration.
     [ObservableProperty] private bool resetWhenDisabled;
+
+    //Dependencies on other items, declared in the YAML definitions and applied by ConfigRules
+    public List<ItemCondition>? EnabledWhen { get; set; }
+    public OptionsRule? OptionsFrom { get; set; }
 
     public ObservableCollection<string?> Options { get; set; } = new ();
     
@@ -98,49 +102,26 @@ public partial class ConfigItem : ObservableObject
         }
     }
     
-    //Method to control access depending on other config elements
-    public void EnableWhen(ConfigItem source, Func<string?, bool> condition)
+    /*
+     * The item is accessible only if all conditions are met. While a condition fails, the item takes the
+     * ElseValue of that condition (the first failing one), or its default value if ResetWhenDisabled is set.
+     */
+    public void EnableWhenAll(params (ConfigItem Source, Func<string?, bool> Condition, string? ElseValue)[] conditions)
     {
         void Update()
         {
-            Access = condition(source.Value);
-            if (Access == false && ResetWhenDisabled)
-                Value = DefaultValue;
-        }
-
-        // Set the initial state manually
-        Update();
-
-        source.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(Value))
-                Update();
-        };
-    }
-    //Experimental method to set Values based on other items
-    public void SetValueOnCondition(ConfigItem source, Func<string?, bool> condition, string? value)
-    {
-        Value = value ?? string.Empty;
-        source.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(Value) && condition(source.Value))
-                Value = value;
-        };
-    }
-    
-    //Same as EnableWhen, but the item is only accessible if all conditions are met
-    public void EnableWhenAll(params (ConfigItem Source, Func<string?, bool> Condition)[] conditions)
-    {
-        void Update()
-        {
-            Access = conditions.All(c => c.Condition(c.Source.Value));
-            if (Access == false && ResetWhenDisabled)
+            var failed = conditions.Where(c => !c.Condition(c.Source.Value)).ToList();
+            Access = failed.Count == 0;
+            if (failed.Count == 0) return;
+            if (failed[0].ElseValue is not null)
+                Value = failed[0].ElseValue;
+            else if (ResetWhenDisabled)
                 Value = DefaultValue;
         }
 
         Update();
 
-        foreach (var (source, _) in conditions)
+        foreach (var source in conditions.Select(c => c.Source).Distinct())
         {
             source.PropertyChanged += (_, e) =>
             {
@@ -151,10 +132,11 @@ public partial class ConfigItem : ObservableObject
     }
 
     /*
-     * fallback: chooses the new value if the current one is not among the new options
+     * The options are taken from optionsProvider whenever the value of source changes.
+     * fallback chooses the new value if the current one is missing or not among the new options
      * (gets the new options; default: no value).
      */
-    public void OptionsFrom(ConfigItem source,
+    public void BindOptions(ConfigItem source,
         Func<string?, IEnumerable<string>> optionsProvider,
         Func<List<string>, string?>? fallback = null)
     {

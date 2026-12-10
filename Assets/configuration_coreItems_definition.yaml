@@ -22,14 +22,15 @@
   defaultValue  : "standard"
   options       : ["standard","minimal"]
   access        : True
-  dependsOn     : "cpu_type"
+  enabledWhen   : [{item: cpu_type, notIn: ["None"]}]
+  optionsFrom   : {item: cpu_type, table: "options/cpu.yaml#cpu_variants"}
   
 - name          : compile_software
   description   : Compile Software 
   type          : Boolean
   defaultValue  : True
   access        : True
-  dependsOn     : "cpu_type"
+  enabledWhen   : [{item: cpu_type, notIn: ["None"], else: "False"}]
   
 - name          : sys_clk_freq
   description   : System clock frequency
@@ -46,11 +47,12 @@
 
 - name          : auto_pll
   description   : Automatically instantiate PLL
-  tooltip       : "Generates the system clock from the reference clock with a PLL of the device. Only available for a real device (not Generic)."
+  tooltip       : "Generates the system clock from the reference clock with a PLL of the device. Only available for a real device (not Generic). Always on with a DDR PHY for DRAM, which needs the clocks of a PLL."
   type          : Boolean
   defaultValue  : False
   access        : False
-  dependsOn     : "device"
+  #Only for real devices. The DDR PHYs of LiteDRAM always need a PLL (see dram_phy).
+  enabledWhen   : [{item: device, notIn: ["Generic"]}, {item: dram_phy, in: ["None", "GENSDRPHY"], else: "True"}]
   resetWhenDisabled : True  #auto_pll is only available for real devices
 
 - name          : ref_clk_freq
@@ -58,7 +60,7 @@
   type          : Integer
   defaultValue  : 10e6
   access        : False
-  dependsOn     : "device"
+  enabledWhen   : [{item: device, notIn: ["Generic"]}]
 
 - name          : bus_standard
   description   : Bus standard
@@ -114,9 +116,11 @@
   
 - name          : integrated_main_ram_size
   description   : Integrated main RAM size in bytes
+  tooltip       : "Main RAM in block RAM of the FPGA. Not available with DRAM (DRAM Configuration), which then provides the main RAM."
   type          : Integer
   defaultValue  : 8192
   access        : True
+  enabledWhen   : [{item: dram_phy, in: ["None"], else: "0"}]
 
 #BIOS settings  
 - name          : bios_format
@@ -125,7 +129,7 @@
   defaultValue  : "integer"
   options       : ["integer", "float", "double"]
   access        : True
-  dependsOn     : "compile_software"
+  enabledWhen   : [{item: compile_software, in: ["True"]}]
 
 - name          : bios_console
   description   : Console of the bios
@@ -133,42 +137,38 @@
   defaultValue  : "full"
   options       : ["full", "no-history", "no-autocomplete", "lite", "disable"]  
   access        : True
-  dependsOn     : "compile_software"
+  enabledWhen   : [{item: compile_software, in: ["True"]}]
 
 - name          : bios_lto
   description   : Use link time optimization for the bios
   type          : Boolean
   defaultValue  : False
   access        : True
-  dependsOn     : "compile_software"
+  enabledWhen   : [{item: compile_software, in: ["True"]}]
   
 - name          : no_ident_version
   description   : Disable identification version
   type          : Boolean
   defaultValue  : False
   access        : True
-  dependsOn     :
 
 - name          : no_ctrl
   description   : Disable control
   type          : Boolean
   defaultValue  : False
   access        : True
-  dependsOn     :
   
 - name          : generate_doc
   description   : Generate documentation
   type          : Boolean
   defaultValue  : False
   access        : True
-  dependsOn     :
  
 - name          : hierarchical
   description   : Generate hierarchical Verilog for Base-SoC
   type          : Boolean
   defaultValue  : False
   access        : True
-  dependsOn     :
   
   
   #Parking lot for currently unused settings

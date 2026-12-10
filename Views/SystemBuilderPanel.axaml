@@ -76,6 +76,14 @@
                                           ItemTemplate="{StaticResource ConfigItemTemplateSelector}"/>
                         </ScrollViewer>
                     </TabItem>
+                    <TabItem Header="DRAM Configuration">
+                        <ScrollViewer AllowAutoHide="True" 
+                                      Padding="0,0,20,0"
+                                      Grid.IsSharedSizeScope="True">
+                            <ItemsControl ItemsSource="{Binding ConfigFile.Dram}"
+                                          ItemTemplate="{StaticResource ConfigItemTemplateSelector}"/>
+                        </ScrollViewer>
+                    </TabItem>
                     <TabItem Header="Submodules">
                         <DockPanel>
                             <Button 

@@ -27,16 +27,25 @@ public partial class ConfigFile : ObservableObject
     {
         CoreItems = InitItems(new Uri("avares://systembuilderGUI/Assets/configuration_coreItems_definition.yaml"));
         Interfaces = InitItems(new Uri("avares://systembuilderGUI/Assets/configuration_interfaces_definition.yaml"));
+        Dram = InitItems(new Uri("avares://systembuilderGUI/Assets/configuration_dram_definition.yaml"));
+
+        //Dependencies between items (enabledWhen, optionsFrom) may cross definition files,
+        //so they are applied once all items are loaded
+        ConfigRules.Apply(AllItems.ToList());
     }
     public ObservableCollection<ConfigItem> CoreItems { get; set; } = new();
     public ObservableCollection<ConfigItem> Interfaces { get; set; } = new();
+    public ObservableCollection<ConfigItem> Dram { get; set; } = new();
     public ObservableCollection<SubModule> subModules { get; set; } = new();
+
+    //All config items of all tabs, in the order of the definition files
+    public IEnumerable<ConfigItem> AllItems => CoreItems.Concat(Interfaces).Concat(Dram);
     
     [ObservableProperty] private string? outputDirPath;
     [ObservableProperty] private string? outputFilePath;
     [ObservableProperty] private string? logPath;
     
-    private ObservableCollection<ConfigItem> InitItems(Uri source)
+    private static ObservableCollection<ConfigItem> InitItems(Uri source)
     {
         using var stream = AssetLoader.Open(source);
         using var reader = new StreamReader(stream);
@@ -49,101 +58,7 @@ public partial class ConfigFile : ObservableObject
 
         foreach (var item in returnItems.Where(i => string.IsNullOrWhiteSpace(i.Value) && !string.IsNullOrWhiteSpace(i.DefaultValue)))
             item.Value = item.DefaultValue;
-        /*
-         * Handling of "user access" dependency between configItems comes here. Currently, each item can have one other
-         * item control whether the user can access it.
-         * Default case handles simple dependency on Boolean variables. More complex conditions, e.g. for option lists
-         * must be added as an explicit case (see "device" example).
-         * The item an option depends on may be defined in the same file or in the core items
-         * (e.g. interface options that depend on "device"), so the core items must be loaded first.
-         */
-        ConfigItem FindDependency(string name) =>
-            returnItems.FirstOrDefault(i => i.Name == name)
-            ?? CoreItems.FirstOrDefault(i => i.Name == name)
-            ?? throw new InvalidDataException($"Config item '{name}' (used in dependsOn) was not found.");
 
-        foreach (var item in returnItems)
-        {
-            switch (item.DependsOn)
-            {
-                case null:
-                    continue;
-                case "device":
-                    //Options that need a real device (e.g. auto_pll, Ethernet) are not available for "Generic"
-                    item.EnableWhen(FindDependency(item.DependsOn), v => v is not "Generic");
-                    if (item.Name == "eth_mode")
-                    {
-                        //Hybrid mode (software MAC for the CPU) only with a CPU; falls back to plain Etherbone
-                        item.OptionsFrom(FindDependency("cpu_type"), EthernetOptions.ModesForCpu,
-                            _ => EthernetOptions.ModeEtherbone);
-                    }
-                    break;
-                case "eth_mode":
-                    var ethMode = FindDependency(item.DependsOn);
-                    if (item.Name?.StartsWith("eth_cpu_") == true)
-                    {
-                        //Settings of the CPU's software MAC: hybrid mode only
-                        item.EnableWhen(ethMode, v => v == EthernetOptions.ModeHybrid);
-                    }
-                    else
-                    {
-                        item.EnableWhen(ethMode, v => v is not (null or EthernetOptions.ModeNone));
-                    }
-                    if (item.Name == "eth_phy")
-                    {
-                        //The available PHYs depend on the device (transceivers)
-                        item.OptionsFrom(FindDependency("device"), EthernetOptions.PhysForDevice,
-                            options => options.Contains(item.DefaultValue ?? "") ? item.DefaultValue : options.FirstOrDefault());
-                    }
-                    break;
-                case "eth_phy":
-                    //Reference clock of the transceiver PHYs: options depend on the PHY
-                    var ethPhy = FindDependency(item.DependsOn);
-                    item.EnableWhenAll(
-                        (FindDependency("eth_mode"), v => v is not (null or EthernetOptions.ModeNone)),
-                        (ethPhy, EthernetOptions.NeedsRefclk));
-                    item.OptionsFrom(ethPhy, EthernetOptions.RefclkFreqsForPhy, options => options.FirstOrDefault());
-                    break;
-                case "cpu_type":
-                    if (item.Name == "compile_software")
-                    {
-                        var cpuType = returnItems.FirstOrDefault(i => i.Name == item.DependsOn) ?? throw new ArgumentNullException("returnItems.FirstOrDefault(i => i.Value == item.DependsOn)");
-                        item.SetValueOnCondition(cpuType, v => v is "None", "False");
-                        item.EnableWhen(cpuType, v => v is not "None");
-                    }
-
-                    if (item.Name == "cpu_variant")
-                    {
-                        var cpuType = returnItems.FirstOrDefault(i => i.Name == item.DependsOn) ?? throw new ArgumentNullException("returnItems.FirstOrDefault(i => i.Value == item.DependsOn)");
-                        item.EnableWhen(cpuType, v => v is not "None");
-                        var variants = new Dictionary<string, string[]>
-                        {
-                            ["vexriscv"]    = ["standard", "minimal", "lite", "full", "linux", "secure"],
-                            ["picorv32"]    = ["standard", "minimal"],
-                            ["naxriscv"]    = ["standard"],
-                            ["serv"]        = ["standard", "mdu"],
-                            ["cva6"]        = ["standard", "standard32", "full"],
-                            ["openc906"]    = ["standard"],
-                            ["rocket"]      = ["small", "medium", "linux", "full"],
-                            ["blackparrot"] = ["standard"],
-                            ["None"]        = ["standard"],    
-                        };
-                        item.OptionsFrom(cpuType, v => v is not null &&
-                                                       variants.TryGetValue(v, out var list) ? list : []);
-                        item.SetValueOnCondition(cpuType, v => v == v, "standard");
-                    }
-                    break;
-                case "no_uart":
-                    var uartArg = returnItems.FirstOrDefault(i => i.Name == item.DependsOn)?? throw new ArgumentNullException("returnItems.FirstOrDefault(i => i.Value == item.DependsOn)");
-                    item.EnableWhen(uartArg, v => v == "False");
-                    break;
-                default:
-                    var boolDependency = returnItems.FirstOrDefault(i => i.Name == item.DependsOn);
-                    item.EnableWhen(boolDependency, v => v == "True");
-                    break;
-            }
-        }
-        
         return returnItems;
     }
     
@@ -155,6 +70,10 @@ public partial class ConfigFile : ObservableObject
             .ToDictionary(item => item.Name, item => item.Value);
         
         var dictInterfaces = Interfaces
+            .Where(item => item.Name is not null)
+            .ToDictionary(item => item.Name, item => item.Value);
+
+        var dictDram = Dram
             .Where(item => item.Name is not null)
             .ToDictionary(item => item.Name, item => item.Value);
         
@@ -195,6 +114,7 @@ public partial class ConfigFile : ObservableObject
 
         yml += itemSerializer.Serialize(dictCoreItems);
         yml += itemSerializer.Serialize(dictInterfaces);
+        yml += itemSerializer.Serialize(dictDram);
         yml += itemSerializer.Serialize(dictSubmodules);
 
         return yml;
@@ -203,8 +123,7 @@ public partial class ConfigFile : ObservableObject
     public ConfigItem? FindItemByName(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) return null;
-        return CoreItems.FirstOrDefault(item => string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase))
-               ?? Interfaces.FirstOrDefault(item => string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
+        return AllItems.FirstOrDefault(item => string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
     }
 
     public string? GetSOCName()

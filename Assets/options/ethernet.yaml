@@ -1,0 +1,27 @@
+# Option tables for Ethernet (LiteEth), see OptionTables.cs for the format.
+# These must match ETH_MODES / ETH_PHYS in litex_generator.py (SystemBuilder-Backend),
+# which checks every combination again.
+
+# eth_mode per cpu_type: hybrid mode (Etherbone+MAC) gives the CPU a software MAC, so it needs a CPU
+eth_modes:
+  "None": ["None", "Etherbone"]
+  "*":    ["None", "Etherbone", "Etherbone+MAC"]
+
+# eth_phy per device. MII, RMII and 10BASE-T work on every real device,
+# the 1000BASE-X PHYs need the transceiver of the device family.
+# "1000BASE-X (GateMate SerDes)" is supported by the backend, but not offered in the GUI for now.
+eth_phys:
+  Generic:   []
+  "*":       ["MII", "RMII", "10BASE-T"]
+  XilinxS7:  ["MII", "RMII", "10BASE-T", "1000BASE-X (Artix-7 GTP)", "1000BASE-X (Kintex-7 GTX)"]
+  XilinxUS:  ["MII", "RMII", "10BASE-T", "1000BASE-X (UltraScale GTH)"]
+  XilinxUSP: ["MII", "RMII", "10BASE-T", "1000BASE-X (UltraScale+ GTH)", "1000BASE-X (UltraScale+ GTY)"]
+
+# Reference clock frequencies of the transceiver PHYs (first = default).
+# The PHYs listed here are the ones that need eth_refclk_freq.
+eth_refclk_freqs:
+  "1000BASE-X (Artix-7 GTP)":     ["125e6", "156.25e6"]
+  "1000BASE-X (Kintex-7 GTX)":    ["200e6"]
+  "1000BASE-X (UltraScale GTH)":  ["200e6", "156.25e6"]
+  "1000BASE-X (UltraScale+ GTH)": ["200e6", "156.25e6"]
+  "1000BASE-X (UltraScale+ GTY)": ["200e6", "156.25e6"]
