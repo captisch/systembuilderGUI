@@ -30,8 +30,11 @@ public static class BackendContainer
     /// <summary>Key and name of the tool in OneWare's tool engine.</summary>
     public const string ToolKey = "systembuilder";
 
-    /// <summary>Strategy key of the ContainerExtension (DockerExecutionStrategy.GetStrategyKey).</summary>
-    public const string DockerStrategyKey = "docker";
+    /// <summary>
+    /// Strategy key of the ContainerExtension (DockerExecutionStrategy.GetStrategyKey, checked with release 1.2.5).
+    /// The "docker." prefix of the strategy configuration keys below is a different, independent convention.
+    /// </summary>
+    public const string DockerStrategyKey = "DockerExecutionStrategy";
 
     /// <summary>Default image of the tool, the same one the direct "docker run" uses.</summary>
     public const string DefaultImage = "liteximg:latest";
@@ -60,18 +63,24 @@ public static class BackendContainer
     public static void Register(IToolService toolService) => toolService.Register(ToolContext);
 
     /// <summary>True if the ContainerExtension is installed and offers its strategy for the tool.</summary>
-    public static bool IsAvailable
+    public static bool IsAvailable => FindDockerStrategyKey() is not null;
+
+    /// <summary>
+    /// Key of the ContainerExtension's strategy for the tool: <see cref="DockerStrategyKey"/>, or else any strategy
+    /// available for the tool whose key contains "docker" (in case a later release renames the key).
+    /// Null without the extension.
+    /// </summary>
+    private static string? FindDockerStrategyKey()
     {
-        get
+        try
         {
-            try
-            {
-                return ContainerLocator.Current.Resolve<IToolService>().TryGetStrategy(ToolKey, DockerStrategyKey) is not null;
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+            var keys = ContainerLocator.Current.Resolve<IToolService>().GetStrategyKeys(ToolKey);
+            if (keys.Contains(DockerStrategyKey)) return DockerStrategyKey;
+            return keys.FirstOrDefault(k => k.Contains("docker", StringComparison.OrdinalIgnoreCase));
+        }
+        catch (Exception)
+        {
+            return null;
         }
     }
 
@@ -93,6 +102,8 @@ public static class BackendContainer
     private static async Task RunModuleAsync(string projectDir, string status, string? logFilePath,
         string module, params string[] arguments)
     {
+        var strategyKey = FindDockerStrategyKey()
+                          ?? throw new InvalidOperationException("The ContainerExtension is not available for the SystemBuilder backend.");
         var dispatcher = ContainerLocator.Current.Resolve<IToolExecutionDispatcherService>();
         var output = ContainerLocator.Current.Resolve<IOutputService>();
 
@@ -118,7 +129,7 @@ public static class BackendContainer
             .AddRange(arguments)
             // Natively the backend cannot run (no LiteX on the host), so the container is used even if the
             // user selected another strategy for the tool.
-            .ForceStrategy(DockerStrategyKey)
+            .ForceStrategy(strategyKey)
             .Build();
 
         var (success, _) = await dispatcher.ExecuteAsync(command);
