@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
+using systembuilderGUI.Models;
 using systembuilderGUI.ViewModels;
 using systembuilderGUI.Views;
 using OneWare.Essentials.Enums;
@@ -26,6 +27,9 @@ public class SystembuilderExtensionModule : OneWareModuleBase
         var windowService = serviceProvider.Resolve<IWindowService>();
 
         dockService.RegisterLayoutExtension<SystemBuilderViewModel>(DockShowLocation.Document);
+
+        // The backend as a tool of OneWare's tool engine, so that the ContainerExtension can run its container.
+        BackendContainer.Register(serviceProvider.Resolve<IToolService>());
 
         var openCommand = new RelayCommand(() =>
             dockService.Show<SystemBuilderViewModel>(DockShowLocation.Document));

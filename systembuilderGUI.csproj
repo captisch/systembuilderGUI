@@ -15,7 +15,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Avalonia" Version="11.3.11" Private="true" ExcludeAssets="runtime;Native"/>
+        <PackageReference Include="Avalonia" Version="11.3.22" Private="true" ExcludeAssets="runtime;Native"/>
         
         <!--
         <PackageReference Include="Avalonia.Desktop" Version="11.3.11" Private="false"/>
@@ -28,7 +28,7 @@
         </PackageReference>
         -->
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" Private="true" ExcludeAssets="runtime;Native"/>
-        <PackageReference Include="OneWare.Essentials" Version="1.0.0" Private="false" ExcludeAssets="runtime;Native"/>
+        <PackageReference Include="OneWare.Essentials" Version="1.0.45" Private="false" ExcludeAssets="runtime;Native"/>
         <PackageReference Include="YamlDotNet" Version="18.1.0" Private="true" />
     </ItemGroup>
 

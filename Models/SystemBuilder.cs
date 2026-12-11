@@ -8,9 +8,18 @@ namespace systembuilderGUI.Models;
 
 public class SystemBuilder
 {
-    public async Task call(string? pathToConfig, string? pathToDir, string? logFilePath)
+    public async Task call(string? pathToConfig, string? pathToDir, string? logFilePath, string? socName = null)
     {
         if (string.IsNullOrWhiteSpace(pathToConfig)) return;
+
+        // With OneWare's ContainerExtension installed, it runs the container (see BackendContainer);
+        // otherwise the container is started directly with "docker run" below.
+        if (BackendContainer.IsAvailable && !string.IsNullOrWhiteSpace(pathToDir) && !string.IsNullOrWhiteSpace(socName))
+        {
+            await BackendContainer.GenerateSocAsync(pathToDir, pathToConfig, socName, logFilePath);
+            return;
+        }
+
         var psi = new ProcessStartInfo()
         {
             FileName = "docker",                                                        // Docker executable

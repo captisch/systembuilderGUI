@@ -26,6 +26,7 @@
   "versions": [
     {
       "version": "0.1",
+      "minStudioVersion": "1.0.45.0",
       "targets": [
         {
           "target": "all"

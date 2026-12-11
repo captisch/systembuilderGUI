@@ -159,6 +159,15 @@ public class OpenEyeConfig : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(pathToDir)) return;
 
+        // With OneWare's ContainerExtension installed, it runs the container (see BackendContainer);
+        // otherwise the container is started directly with "docker run" below.
+        if (BackendContainer.IsAvailable && !string.IsNullOrWhiteSpace(pathToParams))
+        {
+            await BackendContainer.SetupOpenEyeAsync(pathToDir, pathToParams);
+            return;
+        }
+
+
         var psi = new ProcessStartInfo
         {
             FileName = "docker",

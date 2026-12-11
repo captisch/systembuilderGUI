@@ -258,8 +258,10 @@ public partial class SystemBuilderContentViewModel : ViewModelBase
             process.Update("Preparing SystemBuilder input...");
             await ConfigFile.GenerateSystemBuilderInput(ProjectPath);
 
-            process.Update("Running SystemBuilder in Docker (this can take a while)...");
-            await systemBuilder.call(ConfigFile.OutputFilePath, ConfigFile.OutputDirPath, ConfigFile.LogPath);
+            process.Update(BackendContainer.IsAvailable
+                ? "Running SystemBuilder in the container (ContainerExtension, this can take a while)..."
+                : "Running SystemBuilder in Docker (this can take a while)...");
+            await systemBuilder.call(ConfigFile.OutputFilePath, ConfigFile.OutputDirPath, ConfigFile.LogPath, ConfigFile.GetSOCName());
 
             process.Update("Copying external sources...");
             await CopyExternalSources();
